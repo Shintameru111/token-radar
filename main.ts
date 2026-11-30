@@ -29,6 +29,46 @@ function copyFlatFiles(from: string, to: string): string[] {
   }
   return copied;
 }
+function imageDimensions(bytes: Buffer): { width: number; height: number } | null {
+  if (bytes.length >= 24 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+  }
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let offset = 2;
+  while (offset + 4 < bytes.length) {
+    if (bytes[offset] !== 0xff) { offset++; continue; }
+    while (bytes[offset] === 0xff) offset++;
+    const marker = bytes[offset++]!;
+    if (marker === 0xd9 || marker === 0xda) break;
+    if (marker >= 0xd0 && marker <= 0xd7) continue;
+    const length = bytes.readUInt16BE(offset);
+    if (length < 2 || offset + length > bytes.length) return null;
+    if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker)) {
+      return { height: bytes.readUInt16BE(offset + 3), width: bytes.readUInt16BE(offset + 5) };
+    }
+    offset += length;
+  }
+  return null;
+}
+
+function checkDashboardSource(directory: string): void {
+  const files = readdirSync(directory).filter((name) => !name.startsWith(".")).sort();
+  let total = 0;
+  for (const name of files) {
+    if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) throw new Error(`Dashboard file has an unsupported name: ${name}`);
+    const path = join(directory, name);
+    if (!statSync(path).isFile()) throw new Error(`Dashboard entry is not a regular file: ${name}`);
+    const source = readFileSync(path, "utf8");
+    total += Buffer.byteLength(source, "utf8");
+    const lower = name.toLowerCase();
+    const remoteAttribute = lower.endsWith(".html") && /\\b(?:href|src|action|poster)\\s*=\\s*["']\\s*https?:\\/\\//i.test(source);
+    const remoteCss = lower.endsWith(".css") && /https?:\\/\\//i.test(source);
+    const remoteImport = /\\b(?:import\\s*(?:\\(|[^;]*?\\bfrom\\s*)|export\\s+[^;]*?\\bfrom\\s*|require\\s*\\()\\s*["']https?:\\/\\//i.test(source);
+    if (remoteAttribute || remoteCss || (lower.endsWith(".js") && remoteImport)) throw new Error(`Dashboard source references a remote network address: ${name}`);
+  }
+  if (files.length > 400 || total > 4_194_304) throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
+}
+
 
 const inputReference = option("input", "/input");
 const snapshotPath = inputReference.endsWith(".json")
@@ -66,10 +106,22 @@ if (evidenceFiles.length < 3 || evidenceFiles.length > 4) {
 for (const filename of evidenceFiles) {
   const imagePath = join(destination, "screenshots", filename);
   if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(filename) || statSync(imagePath).size > 524_288) {
-    process.stderr.write(`Screenshot ${filename} has an unsupported name or exceeds 512 KiB.\n`);
+    process.stderr.write(`Screenshot ${filename} has an unsupported name or exceeds 512 KiB.\\n`);
+    process.exit(1);
+  }
+  const dimensions = imageDimensions(readFileSync(imagePath));
+  if (!dimensions) {
+    process.stderr.write(`Screenshot ${filename} is not a complete PNG or JPEG.\\n`);
+    process.exit(1);
+  }
+  const longSide = Math.max(dimensions.width, dimensions.height);
+  const shortSide = Math.min(dimensions.width, dimensions.height);
+  if (longSide > 1440 || shortSide < 800) {
+    process.stderr.write(`Screenshot ${filename} is ${dimensions.width}×${dimensions.height}; expected long side ≤1440 and short side ≥800.\\n`);
     process.exit(1);
   }
 }
+checkDashboardSource(join(destination, "dashboard"));
 
 const dossierOptions = {
   text_max_bytes: 65_536,
