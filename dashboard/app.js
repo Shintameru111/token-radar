@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 14695)
-Total output lines: 514
-
 /* Token Radar — snapshot-backed research terminal. No network calls, mock series, or fabricated fields. */
 (function () {
   'use strict';
@@ -256,7 +253,139 @@ Total output lines: 514
         el('p', { class: 'muted', text: (r.category || 'Unclassified') + ' · ' + (r.chains || []).join(', ') }),
         el('div', { class: 'card-stats' },
           el('span', null, el('small', { text: 'TVL' }), el('b', { text: money(r.tvl_usd) })),
-          el('span', null, e…4695 tokens truncated…ere.'),
+          el('span', null, el('small', { text: r.token_status === 'live' ? 'Market cap' : 'Implied value' }), el('b', { text: money(r.token_status === 'live' ? r.mcap_usd : r.implied_value_usd) }))),
+        el('div', { class: 'protocol-card-actions' },
+          button('Open dossier', function () { dossier(r.slug); }, 'button button-quiet'),
+          button(state.compare.indexOf(r.slug) >= 0 ? 'Selected' : 'Compare', function () { toggleCompare(r.slug); }, 'button button-quiet')));
+    });
+  }
+  function chart(title, subtitle, data, mode, click) {
+    var valid = data.filter(function (d) { return Number.isFinite(d.value) && d.value >= 0; }).slice(0, 8);
+    var max = Math.max.apply(null, valid.map(function (d) { return d.value; }).concat([1]));
+    var rows = valid.map(function (d) {
+      var bar = el('span', { class: 'bar-track' }, el('i', { style: 'width:' + Math.max(1, d.value / max * 100) + '%' }));
+      var row = el('div', { class: 'chart-row' }, click ? button(d.label, function () { click(d); }, 'chart-label') : el('span', { class: 'chart-label', text: d.label }), bar, el('b', { class: 'chart-value', text: mode === 'money' ? money(d.value) : number.format(d.value) }));
+      row.title = d.label + ': ' + (mode === 'money' ? money(d.value) : d.value);
+      return row;
+    });
+    if (!rows.length) rows.push(el('p', { class: 'empty-state', text: 'No distribution data is available.' }));
+    return panel(title, subtitle, el('div', { class: 'chart-list' }, rows), 'chart-panel');
+  }
+  function categoryData() {
+    var m = {};
+    boardRows.forEach(function (r) { var k = r.category || 'Unclassified'; m[k] = (m[k] || 0) + r.implied_value_usd; });
+    return Object.keys(m).map(function (k) { return { label: k, value: m[k], category: k }; }).sort(function (a, b) { return b.value - a.value; });
+  }
+  function chainData() {
+    var m = {};
+    boardRows.forEach(function (r) { (r.chains || []).forEach(function (c) { if (!m[c]) m[c] = { label: c, value: 0, chain: c, count: 0 }; m[c].value += r.tvl_usd; m[c].count++; }); });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.value - a.value; });
+  }
+  function distributionData(key) {
+    var items = AUDIT && AUDIT.distributions && AUDIT.distributions[key];
+    if (items) return items.map(function (x) { return { label: x.label, value: x.count, count: x.count, band: x.label }; });
+    return [];
+  }
+  function overview() {
+    var meanTVL = boardRows.reduce(function (s, r) { return s + r.tvl_usd; }, 0) / Math.max(1, boardRows.length);
+    var totalTVL = boardRows.reduce(function (s, r) { return s + r.tvl_usd; }, 0);
+    var recent = AUDIT && AUDIT.momentum_extremes ? AUDIT.momentum_extremes.strongest.slice(0, 2).concat(AUDIT.momentum_extremes.weakest.slice(0, 2)) : [];
+    var header = pageHeading('SEALED SNAPSHOT · ' + DATA.as_of, 'Signal over speculation.', 'Research tokenless protocols using one transparent snapshot. Explore the inputs, compare opportunities, and decide what merits deeper diligence.', button('Explore protocols', function () { navigate('discovery'); }, 'button button-primary'));
+    var metrics = el('div', { class: 'metrics-grid' }, metric('Protocols analyzed', number.format(AUDIT ? AUDIT.coverage.snapshot_protocols : allRows.length), 'Protocols in the source snapshot', '◈'), metric('Tokenless ranked', number.format(DATA.rows.length), 'Includes all ' + number.format(DATA.watchlist_size) + ' competition watchlist entries', '↗', 'green'), metric('Tokenized shown apart', number.format(DATA.live.length), 'Live token set stays outside model ranks', '◉', 'cyan'), metric('Watchlist coverage', AUDIT ? AUDIT.coverage.watchlist.present + ' / ' + AUDIT.coverage.watchlist.total : DATA.watchlist_size + ' / ' + DATA.watchlist_size, AUDIT ? AUDIT.coverage.watchlist.coverage_pct + '% of required entries found' : 'Competition list', '☆'));
+    var totals = el('div', { class: 'metrics-grid metrics-subgrid' }, metric('Aggregate TVL · tokenless', money(totalTVL), 'Across scored rows in the sealed snapshot', 'Σ'), metric('Average TVL · tokenless', money(meanTVL), 'Arithmetic mean; snapshot values only', 'μ'), metric('Most modeled value', boardRows[0] ? boardRows[0].name + ' · ' + money(boardRows[0].implied_value_usd) : '—', 'Prioritization heuristic, not market cap', '⌁'), metric('7 day positive moves', number.format(boardRows.filter(function (r) { return r.change_7d > 0; }).length), 'Observed change field in this snapshot', '↗', 'green'));
+    var opportunities = panel('Highest-ranked opportunities', 'Click any protocol to inspect its snapshot fields and scoring breakdown.', table(boardRows.slice(0, 6)), 'table-panel');
+    var charts = el('div', { class: 'two-column' }, chart('Value by category', 'Aggregate modeled value across tokenless protocols.', categoryData(), 'money', function (d) { goExplore({ category: d.category }); }), chart('TVL by ecosystem', 'A protocol can appear under more than one ecosystem.', chainData(), 'money', function (d) { goExplore({ chain: d.chain }); }));
+    var activity = panel('Snapshot activity', 'Observed 7 day TVL change; there is no historical time series in this dataset.', null, 'activity-panel');
+    var activityRows = el('div', { class: 'activity-list' });
+    recent.forEach(function (r) { activityRows.appendChild(el('div', { class: 'activity-row' }, el('span', null, el('b', { text: r.name }), el('small', { text: 'Change recorded in snapshot' })), el('strong', { class: r.change_7d >= 0 ? 'positive' : 'negative', text: pct(r.change_7d) }))); });
+    activity.appendChild(activityRows);
+    var favorites = allRows.filter(favoriteRow);
+    var favoriteUps = favorites.filter(function (r) { return r.change_7d > 0; }).length;
+    var concentration = AUDIT ? AUDIT.concentration.top_ten_value_share_pct : 0;
+    var summaryText = favorites.length
+      ? 'Your local watchlist has ' + favorites.length + ' protocols; ' + favoriteUps + ' have a positive 7 day change in this snapshot. The top ten tokenless scores represent ' + concentration + '% of aggregate modeled value. Treat that concentration as a research cue, not a forecast.'
+      : 'Save protocols from discovery to personalize this readout. In the current snapshot, the top ten tokenless scores represent ' + concentration + '% of aggregate modeled value, and ' + boardRows.filter(function (r) { return r.change_7d > 0; }).length + ' ranked protocols show a positive 7 day change. These are snapshot facts, not forecasts.';
+    var summary = panel('Research summary', 'Generated only from this snapshot and favorites stored on this device.', el('p', { class: 'summary-copy', text: summaryText }), 'summary-panel');
+    return el('div', { class: 'page' }, header, metrics, totals, summary, charts, el('div', { class: 'two-column overview-bottom' }, opportunities, activity));
+  }
+  function discovery() {
+    var rows = visibleRows();
+    var viewToggle = el('div', { class: 'segmented' }, button('Table', function () { state.view = 'table'; render(); }, state.view === 'table' ? 'selected' : ''), button('Cards', function () { state.view = 'cards'; render(); }, state.view === 'cards' ? 'selected' : ''));
+    var count = el('span', { class: 'result-count', text: number.format(rows.length) + ' protocols' });
+    var heading = pageHeading('EXPLORE THE SNAPSHOT', 'Protocol discovery', 'Search and filter the full tokenless board and the separate live token set. All values are from ' + DATA.as_of + '.', button('Compare selected · ' + state.compare.length, function () { navigate('compare'); }, 'button button-quiet'));
+    var content = state.view === 'table' ? table(rows, { select: true, favorites: true }) : el('div', { class: 'card-grid' }, favoriteButtons(rows));
+    var viewPanel = panel('All protocols', 'Select up to five to compare. Save favorites to your private local watchlist.', el('div', null, el('div', { class: 'table-toolbar' }, count, viewToggle), content), 'table-panel');
+    return el('div', { class: 'page' }, heading, filtersBar(), viewPanel);
+  }
+  function rankings() {
+    var modeOptions = [['overall', 'Overall'], ['watchlist', 'Competition watchlist'], ['tvl', 'Highest TVL'], ['growth', '7 day growth'], ['ecosystem', 'Ecosystem']];
+    var list = boardRows.slice();
+    if (state.rankMode === 'watchlist') list = list.filter(competitionRow);
+    if (state.rankMode === 'ecosystem' && state.ecosystem !== 'all') list = list.filter(function (r) { return (r.chains || []).indexOf(state.ecosystem) >= 0; });
+    list.sort(function (a, b) {
+      if (state.rankMode === 'tvl') return b.tvl_usd - a.tvl_usd;
+      if (state.rankMode === 'growth') return (b.change_7d === null ? -Infinity : b.change_7d) - (a.change_7d === null ? -Infinity : a.change_7d);
+      if (state.rankMode === 'ecosystem' && state.ecosystem === 'all') return a.rank - b.rank;
+      return a.rank - b.rank;
+    });
+    var limit = state.ranking === 'all' ? 200 : Number(state.ranking);
+    var size = el('div', { class: 'inline-controls' });
+    var mode = el('select', { 'aria-label': 'Ranking mode', onchange: function () { state.rankMode = mode.value; render(); } });
+    modeOptions.forEach(function (o) { mode.appendChild(el('option', { value: o[0], text: o[1], selected: state.rankMode === o[0] ? 'selected' : null })); });
+    var chain = el('select', { 'aria-label': 'Ranking ecosystem', onchange: function () { state.ecosystem = chain.value; render(); } });
+    chain.appendChild(el('option', { value: 'all', text: 'All ecosystems' }));
+    Array.from(new Set(boardRows.reduce(function (a, r) { return a.concat(r.chains); }, []))).sort().forEach(function (c) { chain.appendChild(el('option', { value: c, text: c, selected: state.ecosystem === c ? 'selected' : null })); });
+    var topN = el('select', { 'aria-label': 'Ranking size', onchange: function () { state.ranking = topN.value; render(); } });
+    [['10', 'Top 10'], ['25', 'Top 25'], ['50', 'Top 50'], ['all', 'All 200']].forEach(function (o) { topN.appendChild(el('option', { value: o[0], text: o[1], selected: state.ranking === o[0] ? 'selected' : null })); });
+    size.append(mode, state.rankMode === 'ecosystem' ? chain : null, topN);
+    var shown = list.slice(0, limit);
+    return el('div', { class: 'page' }, pageHeading('RANKING ENGINE · ' + DATA.model_version, 'Opportunity rankings', 'Rankings follow the published implied-value model unless a view explicitly sorts a snapshot metric.'), panel('Ranking scope', 'Watchlist rankings retain the model rank numbers so the original ranking remains visible.', size, 'table-panel'), panel('Ranked protocols', number.format(shown.length) + ' of ' + number.format(list.length) + ' entries · score is not a forecast.', table(shown, { select: true, favorites: true }), 'table-panel'));
+  }
+  function watchlist() {
+    var competitionRows = boardRows.filter(competitionRow);
+    var userRows = allRows.filter(favoriteRow);
+    var selected = prefs.favoriteTab === 'favorites' ? userRows : competitionRows;
+    var tabs = el('div', { class: 'segmented' }, button('Competition list · ' + competitionRows.length, function () { prefs.favoriteTab = 'competition'; savePrefs(); render(); }, prefs.favoriteTab === 'competition' ? 'selected' : ''), button('My favorites · ' + userRows.length, function () { prefs.favoriteTab = 'favorites'; savePrefs(); render(); }, prefs.favoriteTab === 'favorites' ? 'selected' : ''));
+    var search = state.q.trim() ? selected.filter(function (r) { return matches(r, { ignoreFilters: true }); }) : selected;
+    var actions = button('Export this list', function () { download('token-radar-watchlist.csv', toCsv(search)); }, 'button button-quiet');
+    var totals = el('div', { class: 'metrics-grid watchlist-stats' }, metric('Protocols in view', number.format(search.length), prefs.favoriteTab === 'competition' ? 'Original competition requirement' : 'Saved only on this browser', '☆'), metric('Aggregate TVL', money(search.reduce(function (s, r) { return s + r.tvl_usd; }, 0)), 'Sum of snapshot TVL fields', 'Σ'), metric('Positive 7d change', number.format(search.filter(function (r) { return r.change_7d > 0; }).length), 'Where the snapshot includes this field', '↗'), metric('Live token entries', number.format(search.filter(function (r) { return r.token_status === 'live'; }).length), 'Identified separately from tokenless ranks', '◉'));
+    return el('div', { class: 'page' }, pageHeading('SAVED RESEARCH', 'My watchlist', 'The competition’s original 40-entry list is preserved separately from favorites you save on this device.', actions), totals, panel('Watchlist source', 'Favorite changes are stored in this browser only. The sealed competition list cannot be edited.', tabs, 'table-panel'), panel(prefs.favoriteTab === 'competition' ? 'Competition watchlist' : 'Personal favorites', number.format(search.length) + ' protocols · use global search to narrow the list.', table(search, { select: true, favorites: true }), 'table-panel'));
+  }
+  function toggleGridRows(rows, key) {
+    var list = rows.map(function (r) { return el('label', { class: 'compare-option' }, el('input', { type: 'checkbox', checked: state.compare.indexOf(r.slug) >= 0 ? 'checked' : null, onchange: function () { toggleCompare(r.slug); } }), el('span', null, el('b', { text: r.name }), el('small', { text: r.category || 'Unclassified' })), el('strong', { text: money(r.implied_value_usd || r.mcap_usd) })); });
+    return el('div', { class: 'compare-picker' }, list);
+  }
+  function comparisonSummary(rows) {
+    if (rows.length < 2) return el('div', { class: 'empty-panel' }, el('b', { text: 'Choose at least two protocols' }), el('p', { class: 'muted', text: 'Select protocols below or from discovery. You can compare up to five at a time.' }));
+    var scored = rows.filter(function (r) { return r.token_status === 'pre-token'; }).sort(function (a, b) { return b.implied_value_usd - a.implied_value_usd; });
+    var fastest = rows.filter(function (r) { return r.change_7d !== null; }).sort(function (a, b) { return b.change_7d - a.change_7d; })[0];
+    return el('div', { class: 'comparison-summary' }, el('span', null, el('small', { text: 'Highest model score · tokenless only' }), el('b', { text: scored.length ? scored[0].name + ' · ' + money(scored[0].implied_value_usd) : 'No scored tokenless protocols selected' })), fastest ? el('span', null, el('small', { text: 'Highest 7 day change' }), el('b', { text: fastest.name + ' · ' + pct(fastest.change_7d) })) : null, el('span', null, el('small', { text: 'Data coverage flags' }), el('b', { text: rows.filter(function (r) { return r.change_7d === null || (r.token_status !== 'live' && r.age_days === null); }).length + ' with missing fields' })));
+  }
+  function comparisonTable(rows) {
+    var fields = [['TVL', function (r) { return money(r.tvl_usd); }], ['7 day change', function (r) { return pct(r.change_7d); }], ['Age', function (r) { return r.token_status === 'live' ? 'Not ranked' : age(r.age_days); }], ['Ecosystem', function (r) { return (r.chains || []).join(', ') || 'Not supplied'; }], ['Category', function (r) { return r.category || 'Not supplied'; }], ['Token status', function (r) { return r.token_status === 'live' ? 'Already trades' : 'Tokenless in snapshot'; }], ['Implied value', function (r) { return r.token_status === 'live' ? 'Not scored' : money(r.implied_value_usd); }], ['Model rank', function (r) { return r.rank ? '#' + r.rank : 'Not ranked'; }], ['Data checks', function (r) { return [r.change_7d === null ? '7d change missing' : '', r.token_status !== 'live' && r.age_days === null ? 'Age missing' : ''].filter(Boolean).join(' · ') || 'No missing fields in shown metrics'; }]];
+    var headRow = el('tr', null, el('th', { text: 'Metric' }), rows.map(function (r) {
+      return el('th', null, el('span', { text: r.name }), button('×', function () { toggleCompare(r.slug); }, 'remove-compare', 'Remove from comparison'));
+    }));
+    var body = el('tbody', null, fields.map(function (f) {
+      return el('tr', null, el('th', { text: f[0] }), rows.map(function (r) { return el('td', { text: f[1](r) }); }));
+    }));
+    return el('div', { class: 'table-scroll' }, el('table', { class: 'compare-table' }, el('thead', null, headRow), body));
+  }
+  function comparePage() {
+    var selected = state.compare.map(function (slug) { return allRows.find(function (r) { return r.slug === slug; }); }).filter(Boolean);
+    return el('div', { class: 'page' }, pageHeading('SIDE BY SIDE', 'Protocol comparison', 'Compare two to five protocols using fields present in the snapshot. “Data checks” describe missing fields, not an investment risk score.'), panel('Selected protocols', selected.length + ' / 5 selected', el('div', null, comparisonSummary(selected), selected.length >= 2 ? comparisonTable(selected) : null), 'table-panel'), panel('Add protocols', 'Search and select from the scored board and the separate live-token set.', toggleGridRows(visibleRows(), 'compare'), 'table-panel'));
+  }
+  function markets() {
+    var tvl = distributionData('tvl_bands');
+    var ageBands = distributionData('age_bands');
+    var momentum = distributionData('seven_day_momentum');
+    var tvlRanges = { 'Under $10M': ['', '10000000'], '$10M-$25M': ['10000000', '25000000'], '$25M-$50M': ['25000000', '50000000'], '$50M-$100M': ['50000000', '100000000'], '$100M and above': ['100000000', ''] };
+    var tvlChart = chart('TVL distribution', 'Tokenless protocols grouped by total value locked.', tvl, 'count', function (d) { var range = tvlRanges[d.band] || ['', '']; goExplore({ status: 'pre-token', tvlMin: range[0], tvlMax: range[1] }); });
+    var ageChart = chart('Protocol age distribution', 'Age at snapshot date, based on first listed date.', ageBands, 'count', function (d) { var lookup = { 'Under 90 days': '0-90', '90-365 days': '90-365', '1-3 years': '365-1095', 'Over 3 years': '1095+' }; goExplore({ age: lookup[d.band] || 'unknown', status: 'pre-token' }); });
+    var growthChart = chart('Seven-day change buckets', 'Counts from the snapshot field; missing values are shown explicitly.', momentum, 'count', function (d) { var g = d.band; goExplore({ status: 'pre-token', growth: g === 'Missing seven-day change' ? 'missing' : g === 'Flat' ? 'flat' : g === 'Below -20%' || g === '-20% to 0%' ? 'negative' : 'positive' }); });
+    var ecosystemChart = chart('Ecosystem TVL', 'Protocols can belong to multiple ecosystems; totals are not mutually exclusive.', chainData(), 'money', function (d) { goExplore({ chain: d.chain }); });
+    return el('div', { class: 'page' },
+      pageHeading('SNAPSHOT ANALYTICS', 'Market intelligence', 'Snapshot distributions summarize the data available at one point in time; historical trends and live market feeds are unavailable here.'),
       el('div', { class: 'info-banner' }, el('b', { text: 'No historical series in source data' }), el('span', { text: 'Charts below are distributions of this sealed snapshot, not time-series or market forecasts.' })),
       el('div', { class: 'two-column' }, tvlChart, ageChart),
       el('div', { class: 'two-column' }, growthChart, ecosystemChart));
