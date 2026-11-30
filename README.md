@@ -10,9 +10,9 @@
 [![rank](https://make.fun/badge/token-radar-01/Shintameru111/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/Shintameru111/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-ReSignal is a static, reproducible blockchain protocol research workspace built from a sealed snapshot. The [live dashboard](https://shintameru111.github.io/token-radar/) includes 15 modules for discovery, cross-sectional analytics, opportunity screening, comparison, protocol research, data transparency, and product information.
+ReSignal is a static, reproducible blockchain protocol research workspace built from a sealed snapshot. The [live dashboard](https://shintameru111.github.io/token-radar/) includes 17 modules for discovery, cross-sectional analytics, opportunity screening, comparison, protocol research, data transparency, product help, and updates.
 
-The product has no backend and makes no network requests. Personal favorites, notes, tags, display preferences, and screener settings stay in the current browser and are not synced across devices.
+The product has no backend and the dashboard does not fetch data from remote services. Personal favorites, notes, tags, saved filters, recent searches, and display preferences stay in the current browser and are not synced across devices.
 
 ## Run locally
 
@@ -30,9 +30,9 @@ Open `out/dashboard/index.html`. The build writes the ranked board, audit report
 - **Research:** My Watchlist, Protocol Comparison, Protocol Dossiers, Ecosystem Analytics, and Research Workspace.
 - **Intelligence:** Scoring Methodology and Data Audit & Sources.
 - **Tools:** Export Center.
-- **System:** Settings and About ReSignal.
+- **System:** Settings, About ReSignal, Changelog, and Help & Feedback.
 
-Discovery supports snapshot filters, sortable columns, saved column visibility, table/card views, row selection, and page sizes of 10, 25, 50, or 100. Opportunity Radar maps snapshot TVL against its seven-day change field, with age bands and a separate token-status filter. Market charts switch between bars and compact values.
+Discovery supports combined snapshot filters, named filters saved locally, recent searches, sortable columns, saved column visibility, table/card views, row selection, and page sizes of 10, 25, 50, or 100. The command palette (Ctrl/Cmd+K) navigates pages and opens matching protocol dossiers. Theme selection supports system, dark, and light modes. Opportunity Radar maps snapshot TVL against its seven-day change field, with age bands and a separate token-status filter. Market charts switch between bars and compact values.
 
 ## Data and methodology
 
