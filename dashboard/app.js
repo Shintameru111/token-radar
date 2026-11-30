@@ -11,7 +11,7 @@
   }
 
   var STORE = 'token-radar.preferences.v2';
-  var defaults = { theme: null, density: 'comfortable', collapsed: false, favoriteTab: 'competition', defaultRoute: 'overview', pageSize: 25, visibleColumns: ['ecosystem', 'tvl', 'growth', 'age', 'implied', 'rank'] };
+  var defaults = { theme: null, density: 'comfortable', collapsed: false, favoriteTab: 'competition', defaultRoute: 'overview', pageSize: 25, visibleColumns: ['ecosystem', 'tvl', 'growth', 'age', 'implied', 'rank', 'marketcap', 'status'] };
   var prefs;
   try { prefs = Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (_) { prefs = Object.assign({}, defaults); }
   if (!prefs.theme) prefs.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -190,7 +190,7 @@
   }
   function table(rows, options) {
     options = options || {};
-    var columns = options.live ? [{label:'Protocol',key:'protocol'},{label:'Ecosystem',key:'ecosystem'},{label:'TVL',key:'tvl'},{label:'7D change',key:'growth'},{label:'Market cap',key:'marketcap'},{label:'Status',key:'status'}] : [{label:'Protocol',key:'protocol'},{label:'Ecosystem',key:'ecosystem'},{label:'TVL',key:'tvl'},{label:'7D change',key:'growth'},{label:'Age',key:'age'},{label:'Implied value',key:'implied'},{label:'Rank',key:'rank'}];
+    var columns = options.live ? [{label:'Protocol',key:'protocol'},{label:'Ecosystem',key:'ecosystem'},{label:'TVL',key:'tvl'},{label:'7D change',key:'growth'},{label:'Market cap',key:'marketcap'},{label:'Status',key:'status'}] : [{label:'Protocol',key:'protocol'},{label:'Ecosystem',key:'ecosystem'},{label:'TVL',key:'tvl'},{label:'7D change',key:'growth'},{label:'Age',key:'age'},{label:'Implied value',key:'implied'},{label:'Rank',key:'rank'}].concat(rows.some(function(r){return r.token_status==='live';})?[{label:'Market cap',key:'marketcap'},{label:'Status',key:'status'}]:[]);
     if (!options.live && options.manageColumns) columns = columns.filter(function (c) { return c.key === 'protocol' || prefs.visibleColumns.indexOf(c.key) >= 0; });
     var head = el('thead', null, el('tr', null,
       options.select ? el('th', { text: 'Compare' }) : null,
@@ -204,8 +204,8 @@
     rows.forEach(function (r) {
       var name = el('button', { type: 'button', class: 'protocol-link', text: r.name, onclick: function () { dossier(r.slug); } });
       var identity = el('td', { class: 'protocol-cell' }, el('span', { class: 'rank-index', text: r.rank ? String(r.rank).padStart(3, '0') : 'LIVE' }), name, el('small', { text: (r.category || 'Unclassified') + ' · ' + (r.slug || 'unknown slug') }));
-      var cells = { protocol: identity, ecosystem: el('td', null, (r.chains || []).slice(0, 2).map(function (c) { return el('span', { class: 'tag', text: c }); })), tvl: el('td', { class: 'numeric', text: money(r.tvl_usd) }), growth: el('td', { class: 'numeric ' + (r.change_7d > 0 ? 'positive' : r.change_7d < 0 ? 'negative' : ''), text: pct(r.change_7d) }), age: el('td', { class: 'numeric', text: age(r.age_days) }), implied: el('td', { class: 'numeric value-cell', text: money(r.implied_value_usd) }), rank: el('td', null, el('span', { class: 'rank-pill', text: '#' + r.rank })), marketcap: el('td', { class: 'numeric', text: money(r.mcap_usd) }), status: el('td', null, el('span', { class: 'badge live', text: 'Token live' })) };
-      if (options.live || r.token_status === 'live') { cells.age = null; cells.implied = null; cells.rank = null; }
+      var isLive=options.live||r.token_status==='live';
+      var cells = { protocol: identity, ecosystem: el('td', null, (r.chains || []).slice(0, 2).map(function (c) { return el('span', { class: 'tag', text: c }); })), tvl: el('td', { class: 'numeric', text: money(r.tvl_usd) }), growth: el('td', { class: 'numeric ' + (r.change_7d > 0 ? 'positive' : r.change_7d < 0 ? 'negative' : ''), text: pct(r.change_7d) }), age: el('td', { class: 'numeric', text: isLive?'Not scored':age(r.age_days) }), implied: el('td', { class: 'numeric value-cell', text: isLive?'—':money(r.implied_value_usd) }), rank: el('td', null, el('span', { class: 'rank-pill', text: isLive?'—':'#' + r.rank })), marketcap: el('td', { class: 'numeric', text: money(r.mcap_usd) }), status: el('td', null, isLive?el('span', { class: 'badge live', text: 'Token live' }):el('span',{class:'badge',text:'Tokenless'})) };
       body.appendChild(el('tr', null,
         options.select ? el('td', null, el('input', { type: 'checkbox', 'aria-label': 'Compare ' + r.name, checked: state.compare.indexOf(r.slug) >= 0 ? 'checked' : null, onchange: function () { toggleCompare(r.slug); } })) : null,
         columns.map(function (c) { return cells[c.key]; }),
@@ -329,7 +329,7 @@
     var sizeSelect = el('select', { 'aria-label':'Rows per page', onchange:function(){prefs.pageSize=Number(sizeSelect.value);state.page=1;savePrefs();render();} });
     [10,25,50,100].forEach(function(n){sizeSelect.appendChild(el('option',{value:n,text:n+' / page',selected:pageSize===n?'selected':null}));});
     var columnButton = button(state.showColumns ? 'Hide columns' : 'Columns', function(){state.showColumns=!state.showColumns;render();}, 'button button-quiet');
-    var columnKeys = [{key:'ecosystem',label:'Ecosystem'},{key:'tvl',label:'TVL'},{key:'growth',label:'7 day change'},{key:'age',label:'Age'},{key:'implied',label:'Implied value'},{key:'rank',label:'Rank'}];
+    var columnKeys = [{key:'ecosystem',label:'Ecosystem'},{key:'tvl',label:'TVL'},{key:'growth',label:'7 day change'},{key:'age',label:'Age'},{key:'implied',label:'Implied value'},{key:'rank',label:'Rank'},{key:'marketcap',label:'Market cap'},{key:'status',label:'Token status'}];
     var columnPanel = state.showColumns ? el('div',{class:'column-picker'},columnKeys.map(function(c){return el('label',null,el('input',{type:'checkbox',checked:prefs.visibleColumns.indexOf(c.key)>=0?'checked':null,onchange:function(){var i=prefs.visibleColumns.indexOf(c.key);if(i>=0)prefs.visibleColumns.splice(i,1);else prefs.visibleColumns.push(c.key);savePrefs();render();}}),el('span',{text:c.label}));})) : null;
     var pager = el('div',{class:'pagination'},button('← Previous',function(){state.page=Math.max(1,state.page-1);render();},'button button-quiet'),el('span',{class:'result-count',text:'Showing '+number.format(rows.length?((state.page-1)*pageSize+1):0)+'–'+number.format(Math.min(state.page*pageSize,rows.length))+' of '+number.format(rows.length)}),button('Next →',function(){state.page=Math.min(pageCount,state.page+1);render();},'button button-quiet'));
     var content = state.view === 'table' ? table(pageRows, { select: true, favorites: true, manageColumns:true }) : el('div', { class: 'card-grid' }, favoriteButtons(pageRows));
