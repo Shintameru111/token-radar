@@ -4,7 +4,7 @@
 
   var DATA = window.RADAR;
   var AUDIT = window.RADAR_AUDIT || null;
-  var APP_VERSION = '2.2.0';
+  var APP_VERSION = '2.2.1';
   var root = document.getElementById('board');
   if (!DATA || !root) {
     if (root) { root.setAttribute('aria-busy', 'false'); root.textContent = 'ReSignal data is unavailable. Rebuild the dashboard from the sealed snapshot.'; }
@@ -245,7 +245,7 @@
     var categoryOptions = [['all', 'All categories']].concat(categories.map(function (c) { return [c, c]; }));
     var chainOptions = [['all', 'All ecosystems']].concat(chains.map(function (c) { return [c, c]; }));
     var saved=savedFilters();
-    var actions=el('div',{class:'filter-saved-actions'},button('Save current filter',function(){var name=window.prompt('Name this filter');if(!name||!name.trim())return;var list=savedFilters();list.unshift({name:name.trim().slice(0,48),filters:captureFilters()});try{localStorage.setItem(FILTER_STORE,JSON.stringify(list.slice(0,12)));}catch(_){}render();},'button button-quiet'));
+    var actions=el('div',{class:'filter-saved-actions'},button('Save current filter',function(){nameFilterDialog(function(name){var list=savedFilters();list.unshift({name:name,filters:captureFilters()});try{localStorage.setItem(FILTER_STORE,JSON.stringify(list.slice(0,12)));}catch(_){}render();});},'button button-quiet'));
     saved.forEach(function(item,index){actions.append(button(item.name,function(){Object.assign(state,item.filters);state.page=1;state.route='discovery';window.location.hash='/discovery';render();},'saved-filter-chip','Apply saved filter'),button('×',function(){var list=savedFilters();list.splice(index,1);try{localStorage.setItem(FILTER_STORE,JSON.stringify(list));}catch(_){}render();},'saved-filter-remove','Delete saved filter'));});
     var recent=recentSearches();
     if(recent.length)actions.appendChild(el('span',{class:'recent-label',text:'Recent searches'}));
@@ -261,6 +261,21 @@
       button('Reset filters', function () { state.category = 'all'; state.chain = 'all'; state.tvlMin = ''; state.tvlMax = ''; state.age = 'all'; state.growth = 'all'; state.status = 'all'; state.q = ''; state.page = 1; render(); }, 'text-button'),
       actions
     );
+  }
+  function nameFilterDialog(onSave) {
+    var dialog=el('dialog',{id:'filter-name-dialog',class:'filter-name-dialog','aria-labelledby':'filter-name-title'});
+    var input=el('input',{type:'text',class:'command-input',name:'filter-name',maxlength:'48',required:'required',autocomplete:'off','aria-label':'Filter name',placeholder:'For example, high growth on Ethereum'});
+    var form=el('form',{class:'filter-name-form'});
+    var cancel=button('Cancel',function(){dialog.close();},'button button-quiet');
+    var save=el('button',{type:'submit',class:'button button-primary',text:'Save filter'});
+    var cleanup=function(){if(dialog.parentNode)dialog.parentNode.removeChild(dialog);};
+    form.addEventListener('submit',function(e){e.preventDefault();var name=input.value.trim();if(!name){input.focus();return;}dialog.close();cleanup();onSave(name.slice(0,48));});
+    dialog.addEventListener('click',function(e){if(e.target===dialog)dialog.close();});
+    dialog.addEventListener('close',cleanup);
+    form.append(el('label',{class:'filter-name-label',for:'filter-name-input',text:'Filter name'}),input,el('div',{class:'filter-name-actions'},cancel,save));
+    input.id='filter-name-input';
+    dialog.append(el('div',{class:'command-heading'},el('strong',{id:'filter-name-title',text:'Save discovery filter'}),el('span',{class:'muted',text:'Stored in this browser'})),form);
+    root.appendChild(dialog);dialog.showModal();input.focus();
   }
   function toggleCompare(slug) {
     var at = state.compare.indexOf(slug);
@@ -526,10 +541,10 @@
     return el('div', { class: 'page' }, pageHeading('PORTABLE RESEARCH', 'Export center', 'Download the data currently available in your browser. Exports do not add live or historical fields.'), el('div', { class: 'export-grid' }, options.map(function (o) { return el('article', { class: 'export-card' }, el('span', { class: 'export-icon', text: '⇩' }), el('h2', { text: o[0] }), el('p', { class: 'muted', text: o[1] }), button('Download', o[2], 'button button-primary')); })));
   }
   function changelogPage() {
-    return el('div',{class:'page'},pageHeading('PRODUCT UPDATES','Changelog','A concise record of shipped changes to ReSignal by RemuStudio.'),panel('Version 2.1 · ReSignal identity','November 30, 2026',el('ul',{class:'help-list'},[
-      'Introduced the official ReSignal by RemuStudio identity, product descriptor, and tagline.',
-      'Added a custom signal mark, matching favicon, branded metadata, loading state, About page, and ReSignal export names.',
-      'Preserved the existing repository and Pages URL, local preference keys, snapshot data, scoring behavior, and static build pipeline.'
+    return el('div',{class:'page'},pageHeading('PRODUCT UPDATES','Changelog','A concise record of shipped changes to ReSignal by RemuStudio.'),panel('Version 2.2.1 · Filter dialog fix','November 30, 2026',el('ul',{class:'help-list'},[
+      'Replaced the browser-native filter naming prompt with an accessible in-app dialog that works consistently in embedded and regular browsers.',
+      'The dialog validates empty names, supports keyboard submission and Escape, and keeps saved filters local to this browser.',
+      'All 17 routes, the command palette, 200 ranked rows, 24 separate live-token entries, and the 40-item competition watchlist remain intact.'
     ].map(function(x){return el('li',{text:x});})),'help-panel'),panel('Earlier product capabilities','The current product includes 17 modules for discovery, snapshot analysis, research, audit, exports, help, and product information.',el('a',{class:'button button-quiet',href:'https://github.com/Shintameru111/token-radar/blob/main/CHANGELOG.md',target:'_blank',rel:'noopener noreferrer',text:'View repository changelog'}),'help-panel'));
   }
   function helpPage() {
