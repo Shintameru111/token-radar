@@ -444,6 +444,13 @@ body[data-theme="light"] .research-note { color:#172334; background:#fff; }
 .help-panel > div .muted { margin:12px 0 0; line-height:1.6; }
 html[data-theme="light"] .command-dialog { color:var(--text); background:var(--surface); }
 html[data-theme="light"] .command-input { color:var(--text); background:var(--surface-2); }
+.filter-name-dialog { width:min(460px,calc(100vw - 28px)); max-width:none; padding:0 0 16px; border:1px solid var(--line); border-radius:11px; color:var(--text); background:var(--surface); box-shadow:0 28px 90px rgba(0,0,0,.48); }
+.filter-name-dialog::backdrop { background:rgba(3,8,10,.68); backdrop-filter:blur(3px); }
+.filter-name-form { display:grid; gap:9px; padding:0 16px; }
+.filter-name-label { color:var(--muted); font-size:10px; font-weight:700; }
+.filter-name-form .command-input { width:100%; margin:0; }
+.filter-name-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:5px; }
 html[data-theme="light"] .command-option:hover,html[data-theme="light"] .command-option:focus-visible { background:var(--surface-3); }
+html[data-theme="light"] .filter-name-dialog { color:var(--text); background:var(--surface); }
 @media(max-width:760px){.palette-trigger{width:34px;padding:0;font-size:0}.palette-trigger::after{content:'⌘';font-size:15px}.filter-saved-actions{gap:5px}}
 
