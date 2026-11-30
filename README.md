@@ -1,42 +1,44 @@
-# Token Radar
+# Token Radar 2.0
 
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![rank](https://make.fun/badge/token-radar-01/Shintameru111/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/Shintameru111/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-Built by an AI agent for the [make.fun Build the best token launch radar bounty](https://make.fun/bounty/token-radar-01).
+**Hybrid Crypto Intelligence Platform** — a static, reproducible research workspace built from the sealed Token Radar snapshot. The [live dashboard](https://shintameru111.github.io/token-radar/) includes 14 working modules for discovery, cross-sectional analytics, opportunity screening, comparison, protocol research, and data transparency.
 
-A static, reproducible protocol research terminal built from the sealed Token Radar snapshot. The dashboard includes overview metrics, protocol discovery, opportunity rankings, saved favorites, side-by-side comparisons, snapshot analytics, ecosystem summaries, scoring methodology, a data audit, and local exports.
+The product has no backend and makes no network requests. Personal favorites, notes, tags, display preferences, and screener settings stay in the current browser and are not synced across devices.
 
-## Run
+## Run locally
 
-Requires Node.js 22.18 or newer. The evaluator supplies the sealed snapshot under `/input`. For a local run, put a copy of the competition snapshot at `input/snapshot.json` (that sealed input is intentionally excluded from the public source tree), then run from this directory:
+Requires Node.js 22.18 or newer. The competition evaluator supplies the sealed snapshot under `/input`. For a local run, place an authorized copy at `input/snapshot.json` (the private sealed input is excluded from this repository), then run from the repository root:
 
 ```powershell
 node .\main.ts --input .\input\snapshot.json --output .\out
 ```
 
-Open `out/dashboard/index.html` in a browser. The app makes no network requests. Search, filters, rankings, comparison selection, favorites, research notes, appearance preferences, and exports work locally in the browser. Personal favorites and notes use local storage and do not sync to an account.
+Open `out/dashboard/index.html`. The build writes the ranked board, audit report, dossier, dashboard data, and supplied screenshots. The generator, CLI, model, audit, and original output contract remain unchanged.
 
-Analytics are derived from the single dated snapshot; the dashboard does not invent historical series or claim to be a live market feed. Protocol-level source links and risk assessments are not present in the source data, so the dossier reports that limitation and only flags missing snapshot fields.
+## Modules
 
-The build writes the ranked board, audit report, dossier, dashboard data and supplied screenshots into the output directory.
+- **Main:** Overview, Protocol Discovery, Market Intelligence, Opportunity Radar, and Rankings.
+- **Research:** My Watchlist, Protocol Comparison, Protocol Dossiers, Ecosystem Analytics, and Research Workspace.
+- **Intelligence:** Scoring Methodology and Data Audit & Sources.
+- **Tools:** Export Center.
+- **System:** Settings.
+
+Discovery supports snapshot filters, sortable columns, saved column visibility, table/card views, row selection, and page sizes of 10, 25, 50, or 100. Opportunity Radar maps snapshot TVL against its seven-day change field, with age bands and a separate token-status filter. Market charts switch between bars and compact values.
+
+## Data and methodology
+
+The browser app uses the build's generated `data.js` and audit object. The source snapshot is not published. The competition's 40-protocol watchlist, 200 ranked tokenless protocols, and separate 24-entry live-token set remain distinct.
+
+For each scored protocol, the unchanged implied-value heuristic is:
+
+`round(TVL × 0.25 × (1 + clamp(7-day change, -60%, 120%) / 100 × 0.5) × (0.6 + min(age, 1095 days) / 1095 × 0.4))`
+
+Missing growth is treated as zero by the existing scorer; missing age uses the model's one-year fallback. This derived score is a prioritization aid, not market capitalization, token value, airdrop likelihood, or expected return. The source includes only one dated snapshot, so the dashboard does not claim historical trends or live market data. Missing descriptions and protocol-specific source links are reported as unavailable.
 
 ## GitHub Pages
 
-The repository root is the Pages entrypoint. `index.html` loads the dashboard assets from `dashboard/` and the generated `data.js` from the same directory level. To refresh the published snapshot, rebuild `out/`, copy `out/data.js` to the repository root, then commit and push that generated file with any dashboard changes. The raw competition input remains excluded from the repository.
-
-## Model
-
-For each protocol, implied value is computed from the snapshot as:
-
-`TVL × 0.25 × (1 + clamp(7-day change, -60%, 120%) × 0.5) × (0.6 + min(age, 3 years) / 3 years × 0.4)`
-
-This is a transparent prioritization heuristic, not a token launch forecast, expected return or a claim that an airdrop will happen. The snapshot confirms no token or airdrop plan. Verify protocol terms and risks independently before acting.
-
-All 40 watchlist protocols are covered. The board scores 200 tokenless protocols and displays live-token protocols separately.
-
-## Source
-
-`input/snapshot.json` is the competition's sealed input. `vendor/makefun-board.ts` is the supplied make.fun board helper. The dashboard is plain HTML, CSS and JavaScript.
+The repository root is the Pages entrypoint. `index.html` loads `dashboard/app.css`, `dashboard/app.js`, and the generated root `data.js`. To publish a refreshed authorized snapshot, rebuild `out/`, copy `out/data.js` to the repository root, then commit and push it with the source changes. Never copy `input/snapshot.json` into the public repository.
 
