@@ -454,3 +454,16 @@ html[data-theme="light"] .command-option:hover,html[data-theme="light"] .command
 html[data-theme="light"] .filter-name-dialog { color:var(--text); background:var(--surface); }
 @media(max-width:760px){.palette-trigger{width:34px;padding:0;font-size:0}.palette-trigger::after{content:'⌘';font-size:15px}.filter-saved-actions{gap:5px}}
 
+
+/* Protocol-aware activity plans */
+.farm-panel{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.farm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.farm-panel h3{margin:0 0 5px;font-size:15px}
+.farm-panel-head p{margin:0;font-size:12px}
+.farm-count{flex:none;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--cyan);font-size:11px;font-weight:700}
+.farm-steps{display:grid;gap:9px;margin:0;padding:0;list-style:none;counter-reset:farm}
+.farm-steps li{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface)}
+.farm-steps li:before{counter-increment:farm;content:counter(farm,decimal-leading-zero);flex:none;color:var(--green);font:700 11px/1.6 ui-monospace,monospace}
+.farm-step-text{font-size:12px;line-height:1.65;color:var(--text)}
+.farm-disclaimer{margin:13px 0 0;padding:10px 12px;border-left:3px solid var(--amber);background:var(--surface);color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:640px){.farm-panel{padding:13px}.farm-panel-head{gap:8px}.farm-steps li{padding:10px}.farm-step-text{font-size:11px}}
