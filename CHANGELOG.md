@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 · Filter dialog fix · November 30, 2026
+
+- Replaced the browser-native filter naming prompt with an accessible in-app dialog that works consistently in embedded and regular browsers.
+
 ## 2.2.0 · Product experience update · November 30, 2026
 
 - Added a keyboard-accessible command palette for navigating all modules and opening matching protocol dossiers (Ctrl/Cmd+K).
