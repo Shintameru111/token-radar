@@ -61,7 +61,7 @@ function checkDashboardSource(directory: string): void {
     const source = readFileSync(path, "utf8");
     total += Buffer.byteLength(source, "utf8");
     const lower = name.toLowerCase();
-    const remoteAttribute = lower.endsWith(".html") && /\b(?:href|src|action|poster)\s*=\s*["']\s*https?:\/\//i.test(source);
+    const remoteAttribute = lower.endsWith(".html") && /=\s*["']?\s*https?:\/\//i.test(source);
     const remoteCss = lower.endsWith(".css") && /https?:\/\//i.test(source);
     const remoteImport = /\b(?:import\s*(?:\(|[^;]*?\bfrom\s*)|export\s+[^;]*?\bfrom\s*|require\s*\()\s*["']https?:\/\//i.test(source);
     if (remoteAttribute || remoteCss || (lower.endsWith(".js") && remoteImport)) throw new Error(`Dashboard source references a remote network address: ${name}`);
