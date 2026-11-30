@@ -376,8 +376,8 @@
     var chainOptions=Array.from(new Set(allRows.reduce(function(a,r){return a.concat(r.chains||[]);},[]))).sort();
     var chain=el('select',{'aria-label':'Radar ecosystem',onchange:function(){state.radarChain=chain.value;render();}});
     [['all','All ecosystems']].concat(chainOptions.map(function(c){return[c,c];})).forEach(function(o){chain.appendChild(el('option',{value:o[0],text:o[1],selected:state.radarChain===o[0]?'selected':null}));});
-    var token=el('select',{'aria-label':'Radar token status',onchange:function(){state.status=token.value;render();}});
-    [['all','All token statuses'],['pre-token','Tokenless'],['live','Token live']].forEach(function(o){token.appendChild(el('option',{value:o[0],text:o[1],selected:state.status===o[0]?'selected':null}));});
+    var token=el('select',{'aria-label':'Radar token status',onchange:function(){state.radarStatus=token.value;render();}});
+    [['all','All token statuses'],['pre-token','Tokenless'],['live','Token live']].forEach(function(o){token.appendChild(el('option',{value:o[0],text:o[1],selected:state.radarStatus===o[0]?'selected':null}));});
     var rows=allRows.filter(function(r){return (state.radarChain==='all'||(r.chains||[]).indexOf(state.radarChain)>=0)&&(state.radarStatus==='all'||r.token_status===state.radarStatus)&&matches(r,{ignoreFilters:true});});
     var NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg');
     svg.setAttribute('viewBox','0 0 960 420');svg.setAttribute('role','img');svg.setAttribute('aria-label','Snapshot TVL versus seven-day change scatter plot. Circle size represents TVL; color represents protocol age.');svg.setAttribute('class','radar-plot');
