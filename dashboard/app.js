@@ -70,7 +70,7 @@
   }
 
   var ROUTES = [
-    { id: 'overview', label: 'Overview', icon: '◫', group: 'Workspace' },
+    { id: 'overview', label: 'Overview', icon: '◫', group: 'Main' },
     { id: 'discovery', label: 'Protocol discovery', icon: '⌕', group: 'Main' },
     { id: 'markets', label: 'Market intelligence', icon: '▥', group: 'Main' },
     { id: 'radar', label: 'Opportunity radar', icon: '⌖', group: 'Main' },
@@ -122,6 +122,8 @@
     var list = (source || allRows).filter(function (r) { return matches(r); });
     var key = state.sort;
     list.sort(function (a, b) {
+      if (key === 'implied' && a.token_status !== b.token_status) return a.token_status === 'live' ? 1 : -1;
+      if (key === 'implied' && a.token_status === 'live') return (b.mcap_usd || 0) - (a.mcap_usd || 0) || a.slug.localeCompare(b.slug);
       var av = key === 'name' ? a.name.toLowerCase() : key === 'tvl' ? a.tvl_usd : key === 'growth' ? (a.change_7d === null ? -Infinity : a.change_7d) : key === 'age' ? (a.age_days === null ? -Infinity : a.age_days) : (a.implied_value_usd || a.mcap_usd || 0);
       var bv = key === 'name' ? b.name.toLowerCase() : key === 'tvl' ? b.tvl_usd : key === 'growth' ? (b.change_7d === null ? -Infinity : b.change_7d) : key === 'age' ? (b.age_days === null ? -Infinity : b.age_days) : (b.implied_value_usd || b.mcap_usd || 0);
       if (av < bv) return -state.dir;
@@ -149,7 +151,7 @@
   }
   function sidebar() {
     var side = el('aside', { class: 'sidebar' + (prefs.collapsed ? ' collapsed' : '') + (state.mobileNav ? ' mobile-open' : ''), 'aria-label': 'Primary navigation' });
-    side.appendChild(el('a', { href: '#/overview', class: 'brand', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', text: 'T' }), el('span', { class: 'brand-copy' }, el('b', { text: 'TOKEN RADAR' }), el('small', { text: 'PROTOCOL INTELLIGENCE' }))));
+    side.appendChild(el('a', { href: '#/overview', class: 'brand', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', text: 'T' }), el('span', { class: 'brand-copy' }, el('b', { text: 'TOKEN RADAR 2.0' }), el('small', { text: 'HYBRID CRYPTO INTELLIGENCE' }))));
     var groups = Array.from(new Set(ROUTES.map(function (r) { return r.group; })));
     groups.forEach(function (group) {
       var navGroup = el('div', { class: 'nav-group' }, el('p', { class: 'nav-label', text: group }));
@@ -325,7 +327,7 @@
     var pageRows = rows.slice((state.page - 1) * pageSize, state.page * pageSize);
     var viewToggle = el('div', { class: 'segmented' }, button('Table', function () { state.view = 'table'; render(); }, state.view === 'table' ? 'selected' : ''), button('Cards', function () { state.view = 'cards'; render(); }, state.view === 'cards' ? 'selected' : ''));
     var count = el('span', { class: 'result-count', text: number.format(rows.length) + ' protocols · page ' + state.page + ' of ' + pageCount });
-    var heading = pageHeading('EXPLORE THE SNAPSHOT', 'Protocol discovery', 'Search and filter the full tokenless board and the separate live token set. All values are from ' + DATA.as_of + '.', button('Compare selected · ' + state.compare.length, function () { navigate('compare'); }, 'button button-quiet'));
+    var heading = pageHeading('EXPLORE THE SNAPSHOT', 'Protocol discovery', 'Search and filter the full tokenless board and separate live-token set. Implied-value ranks remain tokenless-only; live tokens follow in market-cap order. Values are from ' + DATA.as_of + '.', button('Compare selected · ' + state.compare.length, function () { navigate('compare'); }, 'button button-quiet'));
     var sizeSelect = el('select', { 'aria-label':'Rows per page', onchange:function(){prefs.pageSize=Number(sizeSelect.value);state.page=1;savePrefs();render();} });
     [10,25,50,100].forEach(function(n){sizeSelect.appendChild(el('option',{value:n,text:n+' / page',selected:pageSize===n?'selected':null}));});
     var columnButton = button(state.showColumns ? 'Hide columns' : 'Columns', function(){state.showColumns=!state.showColumns;render();}, 'button button-quiet');
