@@ -36,13 +36,13 @@ Discovery supports combined snapshot filters, named filters saved locally, recen
 
 ## Data and methodology
 
-The browser app uses the build's generated `data.js` and audit object. The source snapshot is not published. The competition's 40-protocol watchlist, 200 ranked tokenless protocols, and separate 24-entry live-token set remain distinct.
+The browser app uses the build's generated `data.js` and audit object. The source snapshot is not published. The competition's 40-protocol watchlist is fully covered. ReSignal ranks 197 eligible tokenless records from the frozen snapshot (157 beyond the watchlist) and keeps a separate 24-entry live-token view. Eligibility conservatively screens obvious bridge, liquid-staking, wrapped/staked, exchange and versioned products; the snapshot does not expose parent-protocol metadata, so this screen is not a guarantee that every record is an independent project.
 
 For each scored protocol, the unchanged implied-value heuristic is:
 
 `round(TVL × 0.25 × (1 + clamp(7-day change, -60%, 120%) / 100 × 0.5) × (0.6 + min(age, 1095 days) / 1095 × 0.4))`
 
-Missing growth is treated as zero by the existing scorer; missing age uses the model's one-year fallback. This derived score is a prioritization aid, not market capitalization, token value, airdrop likelihood, or expected return. The source includes only one dated snapshot, so the dashboard does not claim historical trends or live market data. Missing descriptions and protocol-specific source links are reported as unavailable.
+Missing growth is treated as zero by the existing scorer; missing age uses the model's one-year fallback. This derived score is a prioritization aid, not market capitalization, token value, airdrop likelihood, or expected return. The source includes only one dated snapshot, so the dashboard does not claim historical trends or live market data. Farming guidance is a category-aware diligence checklist, not proof that a campaign exists: the snapshot contains no verified campaign, contract address, official URL, reward schedule or gas quote. Confirm these independently before acting. Missing descriptions and protocol-specific source links are reported as unavailable.
 
 ## GitHub Pages
 
