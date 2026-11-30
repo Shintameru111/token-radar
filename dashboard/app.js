@@ -4,6 +4,7 @@
 
   var DATA = window.RADAR;
   var AUDIT = window.RADAR_AUDIT || null;
+  var APP_VERSION = '2.2.0';
   var root = document.getElementById('board');
   if (!DATA || !root) {
     if (root) { root.setAttribute('aria-busy', 'false'); root.textContent = 'ReSignal data is unavailable. Rebuild the dashboard from the sealed snapshot.'; }
@@ -14,7 +15,8 @@
   var defaults = { theme: null, density: 'comfortable', collapsed: false, favoriteTab: 'competition', defaultRoute: 'overview', pageSize: 25, visibleColumns: ['ecosystem', 'tvl', 'growth', 'age', 'implied', 'rank', 'marketcap', 'status'] };
   var prefs;
   try { prefs = Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (_) { prefs = Object.assign({}, defaults); }
-  if (!prefs.theme) prefs.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  if (!prefs.theme) prefs.theme = 'system';
+  function effectiveTheme() { return prefs.theme === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : prefs.theme; }
   function savePrefs() { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch (_) {} }
   function getMap(key) { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { return {}; } }
   function putMap(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
@@ -25,6 +27,12 @@
   var liveRows = DATA.live.map(function (r) { return Object.assign({}, r, { rank: null, age_days: null, implied_value_usd: null, token_status: 'live' }); });
   var allRows = boardRows.concat(liveRows);
   var state = { route: 'overview', q: '', category: 'all', chain: 'all', status: 'all', tvlMin: '', tvlMax: '', age: 'all', growth: 'all', sort: 'implied', dir: -1, view: 'table', ranking: '10', rankMode: 'overall', ecosystem: 'all', compare: [], notice: false, mobileNav: false, page: 1, workspaceQ: '', radarChain: 'all', radarStatus: 'all', chartType: 'bars', showColumns: false };
+  var FILTER_STORE = 'token-radar.saved-filters.v1';
+  var SEARCH_STORE = 'token-radar.recent-searches.v1';
+  function savedFilters() { try { return JSON.parse(localStorage.getItem(FILTER_STORE) || '[]'); } catch (_) { return []; } }
+  function recentSearches() { try { return JSON.parse(localStorage.getItem(SEARCH_STORE) || '[]'); } catch (_) { return []; } }
+  function captureFilters() { return { category:state.category, chain:state.chain, status:state.status, tvlMin:state.tvlMin, tvlMax:state.tvlMax, age:state.age, growth:state.growth, q:state.q }; }
+  function rememberSearch(value) { var q=(value||'').trim(); if(!q)return; var list=recentSearches().filter(function(x){return x.toLowerCase()!==q.toLowerCase();});list.unshift(q);try{localStorage.setItem(SEARCH_STORE,JSON.stringify(list.slice(0,8)));}catch(_){} }
   var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   var compactUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
   var number = new Intl.NumberFormat('en-US');
@@ -84,7 +92,9 @@
     { id: 'audit', label: 'Data audit & sources', icon: '◈', group: 'Intelligence' },
     { id: 'exports', label: 'Export center', icon: '⇩', group: 'Tools' },
     { id: 'settings', label: 'Settings', icon: '⚙', group: 'System' },
-    { id: 'about', label: 'About ReSignal', icon: 'ⓘ', group: 'System' }
+    { id: 'about', label: 'About ReSignal', icon: 'ⓘ', group: 'System' },
+    { id: 'changelog', label: 'Changelog', icon: '◷', group: 'System' },
+    { id: 'help', label: 'Help & feedback', icon: '?', group: 'System' }
   ];
   function routeTitle() { var r = ROUTES.find(function (item) { return item.id === state.route; }); return r ? r.label : 'Overview'; }
   function competitionRow(r) { return competition.has(r.slug); }
@@ -147,7 +157,7 @@
       var next = document.querySelector('.global-search');
       if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
     });
-    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { state.q = ''; input.value = ''; render(); } });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') rememberSearch(input.value); if (e.key === 'Escape') { state.q = ''; input.value = ''; render(); } });
     return input;
   }
   function sidebar() {
@@ -181,7 +191,8 @@
     var notification = button('◌', function () { state.notice = !state.notice; render(); }, 'icon-button', 'Toggle snapshot activity');
     notification.setAttribute('aria-expanded', state.notice ? 'true' : 'false');
     tools.appendChild(el('div', { class: 'notice-wrap' }, notification, state.notice ? changeSummary() : null));
-    tools.appendChild(button(prefs.theme === 'dark' ? '☼' : '☾', function () { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; savePrefs(); render(); }, 'icon-button', 'Toggle color theme'));
+    tools.appendChild(button(effectiveTheme() === 'dark' ? '☼' : '☾', function () { prefs.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; savePrefs(); render(); }, 'icon-button', 'Toggle color theme'));
+    tools.appendChild(button('⌘K', openPalette, 'palette-trigger', 'Open command palette (Ctrl or Cmd + K)'));
     top.appendChild(tools);
     return top;
   }
@@ -233,6 +244,12 @@
     }
     var categoryOptions = [['all', 'All categories']].concat(categories.map(function (c) { return [c, c]; }));
     var chainOptions = [['all', 'All ecosystems']].concat(chains.map(function (c) { return [c, c]; }));
+    var saved=savedFilters();
+    var actions=el('div',{class:'filter-saved-actions'},button('Save current filter',function(){var name=window.prompt('Name this filter');if(!name||!name.trim())return;var list=savedFilters();list.unshift({name:name.trim().slice(0,48),filters:captureFilters()});try{localStorage.setItem(FILTER_STORE,JSON.stringify(list.slice(0,12)));}catch(_){}render();},'button button-quiet'));
+    saved.forEach(function(item,index){actions.append(button(item.name,function(){Object.assign(state,item.filters);state.page=1;state.route='discovery';window.location.hash='/discovery';render();},'saved-filter-chip','Apply saved filter'),button('×',function(){var list=savedFilters();list.splice(index,1);try{localStorage.setItem(FILTER_STORE,JSON.stringify(list));}catch(_){}render();},'saved-filter-remove','Delete saved filter'));});
+    var recent=recentSearches();
+    if(recent.length)actions.appendChild(el('span',{class:'recent-label',text:'Recent searches'}));
+    recent.slice(0,5).forEach(function(q){actions.appendChild(button(q,function(){state.q=q;state.page=1;state.route='discovery';window.location.hash='/discovery';render();},'saved-filter-chip','Search for '+q));});
     return el('div', { class: 'filter-bar' },
       select('Category', state.category, categoryOptions, 'category'),
       select('Ecosystem', state.chain, chainOptions, 'chain'),
@@ -241,7 +258,8 @@
       select('Protocol age', state.age, [['all', 'Any age'], ['0-90', 'Under 90 days'], ['90-365', '90 days–1 year'], ['365-1095', '1–3 years'], ['1095+', 'Over 3 years'], ['unknown', 'Unknown']], 'age'),
       select('7 day performance', state.growth, [['all', 'Any performance'], ['positive', 'Positive'], ['negative', 'Negative'], ['flat', 'Flat'], ['missing', 'Missing field']], 'growth'),
       select('Token status', state.status, [['all', 'All statuses'], ['pre-token', 'Tokenless'], ['live', 'Token live']], 'status'),
-      button('Reset filters', function () { state.category = 'all'; state.chain = 'all'; state.tvlMin = ''; state.tvlMax = ''; state.age = 'all'; state.growth = 'all'; state.status = 'all'; state.q = ''; state.page = 1; render(); }, 'text-button')
+      button('Reset filters', function () { state.category = 'all'; state.chain = 'all'; state.tvlMin = ''; state.tvlMax = ''; state.age = 'all'; state.growth = 'all'; state.status = 'all'; state.q = ''; state.page = 1; render(); }, 'text-button'),
+      actions
     );
   }
   function toggleCompare(slug) {
@@ -507,21 +525,55 @@
     ];
     return el('div', { class: 'page' }, pageHeading('PORTABLE RESEARCH', 'Export center', 'Download the data currently available in your browser. Exports do not add live or historical fields.'), el('div', { class: 'export-grid' }, options.map(function (o) { return el('article', { class: 'export-card' }, el('span', { class: 'export-icon', text: '⇩' }), el('h2', { text: o[0] }), el('p', { class: 'muted', text: o[1] }), button('Download', o[2], 'button button-primary')); })));
   }
+  function changelogPage() {
+    return el('div',{class:'page'},pageHeading('PRODUCT UPDATES','Changelog','A concise record of shipped changes to ReSignal by RemuStudio.'),panel('Version 2.1 · ReSignal identity','November 30, 2026',el('ul',{class:'help-list'},[
+      'Introduced the official ReSignal by RemuStudio identity, product descriptor, and tagline.',
+      'Added a custom signal mark, matching favicon, branded metadata, loading state, About page, and ReSignal export names.',
+      'Preserved the existing repository and Pages URL, local preference keys, snapshot data, scoring behavior, and static build pipeline.'
+    ].map(function(x){return el('li',{text:x});})),'help-panel'),panel('Earlier product capabilities','The current product includes 17 modules for discovery, snapshot analysis, research, audit, exports, help, and product information.',el('a',{class:'button button-quiet',href:'https://github.com/Shintameru111/token-radar/blob/main/CHANGELOG.md',target:'_blank',rel:'noopener noreferrer',text:'View repository changelog'}),'help-panel'));
+  }
+  function helpPage() {
+    var issues=el('a',{class:'button button-quiet',href:'https://github.com/Shintameru111/token-radar/issues',target:'_blank',rel:'noopener noreferrer',text:'Open GitHub issues'});
+    return el('div',{class:'page'},pageHeading('PRODUCT GUIDE','Help & feedback','Practical guidance for research workflows and honest interpretation of this snapshot.'),panel('Working in ReSignal','Use discovery to combine filters, save useful filter sets locally, then open dossiers to inspect individual fields and model inputs.',el('ul',{class:'help-list'},[
+      'Press Ctrl+K or Cmd+K to open the command palette. Press / to focus protocol search.',
+      'Press Escape to close an open dialog or snapshot activity panel.',
+      'Compare two to five protocols. Notes, favorites, tags, searches, and saved filters remain in this browser only.',
+      'The app uses one dated snapshot. It has no live market feed or historical series; tokenless implied values are research prioritization heuristics.'
+    ].map(function(x){return el('li',{text:x});}))),panel('Feedback and privacy','Report product issues through the repository. Do not include private keys, wallet secrets, or other sensitive information in public issue reports.',el('div',null,issues,el('p',{class:'muted',text:'Personal research stays in this browser and is not synchronized to an account or server.'})),'help-panel'));
+  }
+  function openPalette() {
+    var existing=document.getElementById('command-palette');if(existing){existing.showModal();var old=existing.querySelector('input');if(old)old.focus();return;}
+    state.paletteQuery='';
+    var dialog=el('dialog',{id:'command-palette',class:'command-dialog','aria-label':'Command palette'});
+    var input=el('input',{type:'search',class:'command-input',placeholder:'Go to a page or find a protocol…','aria-label':'Search commands and protocols',autocomplete:'off'});
+    var results=el('div',{class:'command-results','role':'group','aria-label':'Matching pages and protocols'});
+    function paint(){
+      var q=input.value.trim().toLowerCase();results.textContent='';
+      var pages=ROUTES.filter(function(r){return !q||r.label.toLowerCase().indexOf(q)>=0;}).map(function(r){return button(r.label+'  ·  Page',function(){dialog.close();navigate(r.id);},'command-option','Open '+r.label);});
+      var protocols=q?allRows.filter(function(r){return [r.name,r.slug,r.category,(r.chains||[]).join(' ')].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,8).map(function(r){return button(r.name+'  ·  '+(r.token_status==='live'?'Live token':'Rank #'+r.rank),function(){dialog.close();dossier(r.slug);},'command-option','Open '+r.name+' dossier');}):[];
+      pages.concat(protocols).forEach(function(b){results.appendChild(b);});
+      if(!pages.length&&!protocols.length)results.appendChild(el('p',{class:'empty-state',text:'No matching pages or protocols.'}));
+    }
+    input.addEventListener('input',paint);input.addEventListener('keydown',function(e){if(e.key==='Enter'){var first=results.querySelector('button');if(first)first.click();}});
+    dialog.addEventListener('click',function(e){if(e.target===dialog)dialog.close();});
+    dialog.append(el('div',{class:'command-heading'},el('strong',{text:'ReSignal command palette'}),el('span',{class:'muted',text:'ESC to close'})),input,results);
+    root.appendChild(dialog);paint();dialog.showModal();input.focus();
+  }
   function settings() {
-    var themes = el('div', { class: 'segmented' }, button('Dark', function () { prefs.theme = 'dark'; savePrefs(); render(); }, prefs.theme === 'dark' ? 'selected' : ''), button('Light', function () { prefs.theme = 'light'; savePrefs(); render(); }, prefs.theme === 'light' ? 'selected' : ''));
+    var themes = el('div', { class: 'segmented' }, button('System', function () { prefs.theme = 'system'; savePrefs(); render(); }, prefs.theme === 'system' ? 'selected' : ''), button('Dark', function () { prefs.theme = 'dark'; savePrefs(); render(); }, prefs.theme === 'dark' ? 'selected' : ''), button('Light', function () { prefs.theme = 'light'; savePrefs(); render(); }, prefs.theme === 'light' ? 'selected' : ''));
     var density = el('div', { class: 'segmented' }, button('Comfortable', function () { prefs.density = 'comfortable'; savePrefs(); render(); }, prefs.density === 'comfortable' ? 'selected' : ''), button('Compact', function () { prefs.density = 'compact'; savePrefs(); render(); }, prefs.density === 'compact' ? 'selected' : ''));
     var sidebar = button(prefs.collapsed ? 'Expand sidebar' : 'Collapse sidebar', function () { prefs.collapsed = !prefs.collapsed; savePrefs(); render(); }, 'button button-quiet');
     var defaultView = el('select', { 'aria-label': 'Default dashboard view', onchange: function () { prefs.defaultRoute = defaultView.value; savePrefs(); } });
     ROUTES.forEach(function (r) { defaultView.appendChild(el('option', { value: r.id, text: r.label, selected: prefs.defaultRoute === r.id ? 'selected' : null })); });
-    var reset = button('Reset local preferences', function () { try { [STORE,'token-radar.favorites.v1','token-radar.notes.v1','token-radar.tags.v1','token-radar.note-times.v1'].forEach(function(k){localStorage.removeItem(k);}); } catch (_) {} prefs = Object.assign({}, defaults, {theme:window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}); favoriteIds = {}; noteMap = {}; render(); }, 'button button-danger');
+    var reset = button('Reset local preferences', function () { try { [STORE,'token-radar.favorites.v1','token-radar.notes.v1','token-radar.tags.v1','token-radar.note-times.v1',FILTER_STORE,SEARCH_STORE].forEach(function(k){localStorage.removeItem(k);}); } catch (_) {} prefs = Object.assign({}, defaults, {theme:'system'}); favoriteIds = {}; noteMap = {}; render(); }, 'button button-danger');
     var charts=el('div',{class:'segmented'},button('Bars',function(){prefs.chartType='bars';savePrefs();render();},prefs.chartType!=='table'?'selected':''),button('Values',function(){prefs.chartType='table';savePrefs();render();},prefs.chartType==='table'?'selected':''));
-    return el('div', { class: 'page' }, pageHeading('PERSONALIZE', 'Settings', 'Preferences and favorites stay in this browser. The competition watchlist and scored dataset remain unchanged.'), panel('Appearance', 'Choose a comfortable display for your research session.', el('div', { class: 'settings-list' }, el('div', null, el('b', { text: 'Color theme' }), el('p', { class: 'muted', text: 'Dark terminal or light reading theme. First visit follows your system preference.' }), themes), el('div', null, el('b', { text: 'Table density' }), el('p', { class: 'muted', text: 'Change row spacing throughout the dashboard.' }), density), el('div', null, el('b', { text: 'Chart style' }), el('p', { class: 'muted', text: 'Switch analytical distributions between bars and compact values.' }), charts), el('div', null, el('b', { text: 'Navigation' }), el('p', { class: 'muted', text: 'Save a collapsed sidebar for more room.' }), sidebar), el('div', null, el('b', { text: 'Default dashboard view' }), el('p', { class: 'muted', text: 'Used when opening the app without a route in the URL.' }), defaultView), el('div', null, el('b', { text: 'Local data' }), el('p', { class: 'muted', text: 'Clear favorites, notes, tags, and visual preferences from this browser.' }), reset)), 'settings-panel'), panel('Data preferences', 'Snapshot source: ' + DATA.source + ' · ' + DATA.as_of + '. Live refresh is unavailable in the current dataset.', el('div', { class: 'info-banner' }, el('span', { text: 'No account or server sync is used for personal preferences.' })), 'settings-panel'));
+    return el('div', { class: 'page' }, pageHeading('PERSONALIZE', 'Settings', 'Preferences and favorites stay in this browser. The competition watchlist and scored dataset remain unchanged.'), panel('Appearance', 'Choose a comfortable display for your research session.', el('div', { class: 'settings-list' }, el('div', null, el('b', { text: 'Color theme' }), el('p', { class: 'muted', text: 'System follows your device setting. Dark and light can be selected directly.' }), themes), el('div', null, el('b', { text: 'Table density' }), el('p', { class: 'muted', text: 'Change row spacing throughout the dashboard.' }), density), el('div', null, el('b', { text: 'Chart style' }), el('p', { class: 'muted', text: 'Switch analytical distributions between bars and compact values.' }), charts), el('div', null, el('b', { text: 'Navigation' }), el('p', { class: 'muted', text: 'Save a collapsed sidebar for more room.' }), sidebar), el('div', null, el('b', { text: 'Default dashboard view' }), el('p', { class: 'muted', text: 'Used when opening the app without a route in the URL.' }), defaultView), el('div', null, el('b', { text: 'Local data' }), el('p', { class: 'muted', text: 'Clear favorites, notes, tags, saved filters, searches, and visual preferences from this browser.' }), reset)), 'settings-panel'), panel('Data preferences', 'Snapshot source: ' + DATA.source + ' · ' + DATA.as_of + '. Live refresh is unavailable in the current dataset.', el('div', { class: 'info-banner' }, el('span', { text: 'No account or server sync is used for personal preferences.' })), 'settings-panel'));
   }
   function aboutPage() {
-    return el('div', { class: 'page' }, pageHeading('ABOUT THE PLATFORM', 'ReSignal', 'Discover. Analyze. Anticipate.'), panel('ReSignal by RemuStudio', 'Blockchain Protocol Intelligence & Research Platform.', el('div', { class: 'about-copy' }, el('p', { text: 'ReSignal helps researchers explore blockchain protocols through reproducible, transparent snapshot analysis.' }), el('p', { text: 'The dashboard combines protocol discovery, opportunity screening, rankings, comparison, dossiers, ecosystem analytics, and private research notes in one workspace.' }), el('p', { text: 'Analysis is based on the dated snapshot shown in the dashboard. Modeled scores are prioritization heuristics, not token valuations, financial advice, or forecasts. Live-token protocols remain separate from tokenless model ranks.' }), el('a', { class: 'button button-quiet', href: 'https://github.com/Shintameru111/token-radar', target: '_blank', rel: 'noopener noreferrer', text: 'Source repository' })), 'about-panel'), panel('Product identity', 'ReSignal is a RemuStudio product.', el('div', { class: 'about-brand' }, el('span', { class: 'brand-mark', html: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29V11h11a7 7 0 0 1 2.7 13.5L30 31h-7l-6-6h-2v6zM15 16v4h5a2 2 0 1 0 0-4z"/><path class="brand-signal" d="M28 12q5 8 0 16"/></svg>' }), el('div', null, el('strong', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))))) ;
+    return el('div', { class: 'page' }, pageHeading('ABOUT THE PLATFORM', 'ReSignal', 'Discover. Analyze. Anticipate.'), panel('ReSignal by RemuStudio', 'Blockchain Protocol Intelligence & Research Platform · Version ' + APP_VERSION, el('div', { class: 'about-copy' }, el('p', { text: 'ReSignal helps researchers explore blockchain protocols through reproducible, transparent snapshot analysis.' }), el('p', { text: 'The dashboard combines protocol discovery, opportunity screening, rankings, comparison, dossiers, ecosystem analytics, and private research notes in one workspace.' }), el('p', { text: 'Analysis is based on the dated snapshot shown in the dashboard. Modeled scores are prioritization heuristics, not token valuations, financial advice, or forecasts. Live-token protocols remain separate from tokenless model ranks.' }), el('a', { class: 'button button-quiet', href: 'https://github.com/Shintameru111/token-radar', target: '_blank', rel: 'noopener noreferrer', text: 'Source repository' })), 'about-panel'), panel('Product identity', 'ReSignal is a RemuStudio product.', el('div', { class: 'about-brand' }, el('span', { class: 'brand-mark', html: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29V11h11a7 7 0 0 1 2.7 13.5L30 31h-7l-6-6h-2v6zM15 16v4h5a2 2 0 1 0 0-4z"/><path class="brand-signal" d="M28 12q5 8 0 16"/></svg>' }), el('div', null, el('strong', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))))) ;
   }
   function routePage() {
-    return ({ overview: overview, discovery: discovery, markets: markets, radar: opportunityRadar, rankings: rankings, watchlist: watchlist, compare: comparePage, dossiers: dossiersPage, ecosystems: ecosystems, workspace: workspace, methodology: methodology, audit: auditPage, exports: exportsPage, settings: settings, about: aboutPage })[state.route]();
+    return ({ overview: overview, discovery: discovery, markets: markets, radar: opportunityRadar, rankings: rankings, watchlist: watchlist, compare: comparePage, dossiers: dossiersPage, ecosystems: ecosystems, workspace: workspace, methodology: methodology, audit: auditPage, exports: exportsPage, settings: settings, about: aboutPage, changelog:changelogPage, help:helpPage })[state.route]();
   }
   function dossier(slug) {
     var r = allRows.find(function (row) { return row.slug === slug; });
@@ -551,7 +603,8 @@
     return Math.max(1, Math.round(r.tvl_usd * m.base_multiple * gm * maturity));
   }
   function render() {
-    document.body.dataset.theme = prefs.theme;
+    document.documentElement.dataset.theme = effectiveTheme();
+    document.body.dataset.theme = effectiveTheme();
     document.body.dataset.density = prefs.density;
     root.setAttribute('aria-busy', 'true');
     root.textContent = '';
@@ -560,7 +613,8 @@
     try { page = routePage(); }
     catch (error) { page = el('div', { class: 'page' }, pageHeading('RENDER ERROR', 'This view could not be loaded', 'The snapshot remains untouched. Try another module or reload the dashboard.'), el('pre', { class: 'warning-note', text: error && error.message ? error.message : 'Unknown rendering error' })); }
     document.title = routeTitle() + ' · ReSignal by RemuStudio';
-    layout.append(sidebar(), el('div', { class: 'main-shell' }, topbar(), el('main', { class: 'content', id: 'main-content' }, page), el('footer', { class: 'app-footer' }, el('span', { text: 'ReSignal by RemuStudio · ' + DATA.model_version }), el('span', { text: DATA.source + ' · ' + DATA.as_of }), el('span', { text: 'Snapshot intelligence · no live feed' }))));
+    var themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=effectiveTheme()==='light'?'#f4f7fb':'#080d18';
+    layout.append(sidebar(), el('div', { class: 'main-shell' }, topbar(), el('main', { class: 'content', id: 'main-content' }, page), el('footer', { class: 'app-footer' }, el('span', { text: 'ReSignal by RemuStudio · v' + APP_VERSION + ' · model ' + DATA.model_version }), el('span', { text: DATA.source + ' · ' + DATA.as_of }), el('span', { text: 'Snapshot intelligence · no live feed' }))));
     root.appendChild(layout);
     root.setAttribute('aria-busy', 'false');
     if (state.notice) {
@@ -569,7 +623,8 @@
     }
   }
   window.addEventListener('hashchange', function () { routeFromHash(); render(); });
-  window.addEventListener('keydown', function (e) { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); var s = document.querySelector('.global-search'); if (s) s.focus(); } if (e.key === 'Escape') { var d = document.getElementById('dossier'); if (d && d.open) d.close(); if (state.notice) { state.notice = false; render(); } } });
+  window.addEventListener('keydown', function (e) { if ((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k') { e.preventDefault();openPalette();return; } if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); var s = document.querySelector('.global-search'); if (s) s.focus(); } if (e.key === 'Escape') { var p=document.getElementById('command-palette');if(p&&p.open)p.close();var d = document.getElementById('dossier'); if (d && d.open) d.close(); if (state.notice) { state.notice = false; render(); } } });
+  if(window.matchMedia){var themeQuery=window.matchMedia('(prefers-color-scheme: light)');var onThemeChange=function(){if(prefs.theme==='system')render();};if(themeQuery.addEventListener)themeQuery.addEventListener('change',onThemeChange);else if(themeQuery.addListener)themeQuery.addListener(onThemeChange);}
   routeFromHash();
   render();
 })();
