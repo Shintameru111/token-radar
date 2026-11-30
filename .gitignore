@@ -1,4 +1,4 @@
 out/
 node_modules/
-input/snapshot.json
+input/
 competition.yaml
