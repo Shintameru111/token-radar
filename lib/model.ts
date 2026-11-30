@@ -198,6 +198,7 @@ export function isPreToken(p: SnapshotProtocol): boolean {
 const EXCLUDED_CATEGORIES = new Set([
   'Bridge', 'Canonical Bridge', 'Liquid Staking', 'Liquid Restaking', 'Restaked BTC', 'CEX',
 ]);
+const BRIDGE_OR_STAKING_CATEGORY = /bridge|liquid staking|liquid restaking|restaked btc/i;
 const WRAPPED_OR_STAKED = /\\b(wrapped|staked|staking)\\b/i;
 const EXCHANGE_PREFIX = /^(Binance|Coinbase|Bybit|Kraken|Bitget|OKX|Bitfinex|Gemini)\\b/i;
 
@@ -205,6 +206,7 @@ const EXCHANGE_PREFIX = /^(Binance|Coinbase|Bybit|Kraken|Bitget|OKX|Bitfinex|Gem
 export function isRankable(p: SnapshotProtocol): boolean {
   return isPreToken(p)
     && !EXCLUDED_CATEGORIES.has(p.category ?? '')
+    && !BRIDGE_OR_STAKING_CATEGORY.test(p.category ?? '')
     && !VERSIONED.test(p.name)
     && !WRAPPED_OR_STAKED.test(p.name)
     && !EXCHANGE_PREFIX.test(p.name);
@@ -236,7 +238,7 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
   // The early radar: pre-token protocols below the watchlist floor, by TVL, capped. Never a replacement
   // for a watchlist row: a chosen protocol stays chosen.
   const early = snapshot.protocols
-    .filter((p) => !chosen.has(p.slug) && isRankable(p) && p.tvl_usd < snapshot.floor_usd)
+    .filter((p) => !chosen.has(p.slug) && isRankable(p))
     .sort((a, b) => b.tvl_usd - a.tvl_usd || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
     .slice(0, EARLY_ROWS);
   for (const p of early) chosen.set(p.slug, p);
