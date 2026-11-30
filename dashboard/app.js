@@ -4,7 +4,7 @@
 
   var DATA = window.RADAR;
   var AUDIT = window.RADAR_AUDIT || null;
-  var APP_VERSION = '2.2.1';
+  var APP_VERSION = '2.3.0';
   var root = document.getElementById('board');
   if (!DATA || !root) {
     if (root) { root.setAttribute('aria-busy', 'false'); root.textContent = 'ReSignal data is unavailable. Rebuild the dashboard from the sealed snapshot.'; }
@@ -602,12 +602,18 @@
     if (r.token_status === 'pre-token') {
       breakdown.append(el('h3', { text: 'Score breakdown' }), el('div', { class: 'method-grid' }, [['Base TVL factor', money(r.tvl_usd * DATA.model.base_multiple)], ['Growth multiplier', String(r.growth_multiplier)], ['Maturity multiplier', String(r.maturity_multiplier)], ['Recomputed result', money(recompute(r))]].map(function (x) { return el('div', null, el('small', { text: x[0] }), el('b', { text: x[1] })); })), el('p', { class: 'muted', text: 'This heuristic is a prioritization aid, not a token valuation or return estimate.' }));
     } else breakdown.append(el('h3', { text: 'Market cap is sourced, not modeled' }), el('p', { class: 'muted', text: 'Live-token protocols are shown separately and are excluded from tokenless ranking scores.' }));
+    var farmPanel = r.token_status === 'pre-token'
+      ? el('section', { class: 'farm-panel' },
+          el('div', { class: 'farm-panel-head' }, el('div', null, el('h3', { text: 'Practical activity plan' }), el('p', { class: 'muted', text: 'Category-aware research checklist · not an airdrop promise' })), el('span', { class: 'farm-count', text: (r.farm_steps || []).length + ' steps' })),
+          el('ol', { class: 'farm-steps' }, (r.farm_steps || []).map(function (step) { return el('li', null, el('span', { class: 'farm-step-text', text: step })); })),
+          el('p', { class: 'farm-disclaimer', text: 'No verified incentive is implied by this plan. Confirm official links, eligibility, contracts, costs and exit terms before signing any transaction. The snapshot does not contain protocol-specific campaign data.' }))
+      : el('section', { class: 'farm-panel' }, el('h3', { text: 'Farming guidance' }), el('p', { class: 'muted', text: 'This protocol already records a token in the snapshot. The pre-token farming plan is not applied.' }));
     var note = el('textarea', { class: 'research-note', rows: '5', placeholder: 'Private research notes for this browser…', 'aria-label': 'Research notes', text: noteMap[slug] || '' });
     var noteStatus = el('small', { class: 'muted note-status', text: noteMap[slug] ? 'Saved in this browser' : 'Notes stay on this device' });
     note.addEventListener('input', function () { noteMap[slug] = note.value; putMap('token-radar.notes.v1', noteMap); var times=getMap('token-radar.note-times.v1');times[slug]=new Date().toISOString();putMap('token-radar.note-times.v1',times);noteStatus.textContent = 'Saved locally'; });
     var source = el('p', { class: 'source-note', text: 'Source: ' + DATA.source + ' · snapshot ' + DATA.as_of + '. No per-protocol external source URL is included in this dataset.' });
     var actions = el('div', { class: 'dossier-actions' }, button(favoriteRow(r) ? '★ Remove favorite' : '☆ Add favorite', function () { toggleFavorite(r.slug); dossier(r.slug); }, 'button button-quiet'), button(state.compare.indexOf(r.slug) >= 0 ? 'Remove comparison' : 'Add to comparison', function () { toggleCompare(r.slug); dossier(r.slug); }, 'button button-quiet'));
-    dialog.append(head, metrics, breakdown, el('section', { class: 'dossier-notes' }, el('h3', { text: 'Research notes' }), note, noteStatus), source, actions);
+    dialog.append(head, metrics, breakdown, farmPanel, el('section', { class: 'dossier-notes' }, el('h3', { text: 'Research notes' }), note, noteStatus), source, actions);
     if (!dialog.open) dialog.showModal();
   }
   function recompute(r) {
