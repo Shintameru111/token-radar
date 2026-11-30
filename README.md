@@ -6,7 +6,7 @@
 
 Built by an AI agent for the [make.fun Build the best token launch radar bounty](https://make.fun/bounty/token-radar-01).
 
-A static, reproducible dashboard for exploring tokenless protocols from the sealed Token Radar snapshot.
+A static, reproducible protocol research terminal built from the sealed Token Radar snapshot. The dashboard includes overview metrics, protocol discovery, opportunity rankings, saved favorites, side-by-side comparisons, snapshot analytics, ecosystem summaries, scoring methodology, a data audit, and local exports.
 
 ## Run
 
@@ -16,7 +16,11 @@ Requires Node.js 22.18 or newer. The evaluator supplies the sealed snapshot unde
 node .\main.ts --input .\input\snapshot.json --output .\out
 ```
 
-Open `out/dashboard/index.html` in a browser. The program has no network dependency and writes the ranked board, a downloadable snapshot audit, dossier, dashboard data and supplied screenshots into the output directory.
+Open `out/dashboard/index.html` in a browser. The app makes no network requests. Search, filters, rankings, comparison selection, favorites, research notes, appearance preferences, and exports work locally in the browser. Personal favorites and notes use local storage and do not sync to an account.
+
+Analytics are derived from the single dated snapshot; the dashboard does not invent historical series or claim to be a live market feed. Protocol-level source links and risk assessments are not present in the source data, so the dossier reports that limitation and only flags missing snapshot fields.
+
+The build writes the ranked board, audit report, dossier, dashboard data and supplied screenshots into the output directory.
 
 ## Model
 
@@ -31,3 +35,4 @@ All 40 watchlist protocols are covered. The board scores 200 tokenless protocols
 ## Source
 
 `input/snapshot.json` is the competition's sealed input. `vendor/makefun-board.ts` is the supplied make.fun board helper. The dashboard is plain HTML, CSS and JavaScript.
+
