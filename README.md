@@ -1,10 +1,16 @@
-# Token Radar 2.0
+# ReSignal
+
+**ReSignal by RemuStudio**
+
+*Blockchain Protocol Intelligence & Research Platform.*
+
+**Discover. Analyze. Anticipate.**
 
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![rank](https://make.fun/badge/token-radar-01/Shintameru111/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/Shintameru111/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-**Hybrid Crypto Intelligence Platform** — a static, reproducible research workspace built from the sealed Token Radar snapshot. The [live dashboard](https://shintameru111.github.io/token-radar/) includes 14 working modules for discovery, cross-sectional analytics, opportunity screening, comparison, protocol research, and data transparency.
+ReSignal is a static, reproducible blockchain protocol research workspace built from a sealed snapshot. The [live dashboard](https://shintameru111.github.io/token-radar/) includes 15 modules for discovery, cross-sectional analytics, opportunity screening, comparison, protocol research, data transparency, and product information.
 
 The product has no backend and makes no network requests. Personal favorites, notes, tags, display preferences, and screener settings stay in the current browser and are not synced across devices.
 
@@ -24,7 +30,7 @@ Open `out/dashboard/index.html`. The build writes the ranked board, audit report
 - **Research:** My Watchlist, Protocol Comparison, Protocol Dossiers, Ecosystem Analytics, and Research Workspace.
 - **Intelligence:** Scoring Methodology and Data Audit & Sources.
 - **Tools:** Export Center.
-- **System:** Settings.
+- **System:** Settings and About ReSignal.
 
 Discovery supports snapshot filters, sortable columns, saved column visibility, table/card views, row selection, and page sizes of 10, 25, 50, or 100. Opportunity Radar maps snapshot TVL against its seven-day change field, with age bands and a separate token-status filter. Market charts switch between bars and compact values.
 
@@ -40,5 +46,5 @@ Missing growth is treated as zero by the existing scorer; missing age uses the m
 
 ## GitHub Pages
 
-The repository root is the Pages entrypoint. `index.html` loads `dashboard/app.css`, `dashboard/app.js`, and the generated root `data.js`. To publish a refreshed authorized snapshot, rebuild `out/`, copy `out/data.js` to the repository root, then commit and push it with the source changes. Never copy `input/snapshot.json` into the public repository.
+The repository root is the Pages entrypoint. `index.html` loads `dashboard/app.css`, `dashboard/app.js`, and the generated root `data.js`. The public product identity is ReSignal by RemuStudio; the existing repository and deployment URL remain unchanged. To publish a refreshed authorized snapshot, rebuild `out/`, copy `out/data.js` to the repository root, then commit and push it with the source changes. Never copy `input/snapshot.json` into the public repository.
 
