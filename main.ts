@@ -67,6 +67,7 @@ function checkDashboardSource(directory: string): void {
     if (remoteAttribute || remoteCss || (lower.endsWith(".js") && remoteImport)) throw new Error(`Dashboard source references a remote network address: ${name}`);
   }
   if (files.length > 400 || total > 4_194_304) throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
+  if (total > 65_536) process.stderr.write(`Warning: dashboard source is ${total} bytes; dossier text is capped at 65,536 bytes, so the judge will see a truncated source.\\n`);
 }
 
 
