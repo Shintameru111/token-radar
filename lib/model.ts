@@ -1,8 +1,8 @@
 // ReSignal's model: one snapshot of the protocol universe in, one ranked board out.
 //
 // The board covers every slug in the snapshot's watchlist (the floor, never a ceiling) and may add
-// pre-token protocols below the watchlist floor: the early rows the radar exists to find. A protocol is
-// pre-token when its index entry records no token (no market cap, no CoinGecko id, no symbol); the
+// eligible pre-token protocols beyond the watchlist: the early rows the radar exists to find. A protocol is
+// pre-token when its index entry records no token identifier (no CoinGecko id and no symbol); the
 // snapshot's live-token protocols are kept apart and shown as the market's own values, never mixed into
 // the ranked board.
 //
@@ -66,7 +66,7 @@ export const MODEL: ModelConstants = {
 /** The model's version label: the dashboard names it and the rules quote it. */
 export const MODEL_VERSION = 'radar-1.1';
 
-/** How many pre-token protocols below the watchlist floor the early radar carries, by TVL. */
+/** Maximum number of additional eligible pre-token protocols beyond the watchlist, by TVL. */
 export const EARLY_ROWS = 160;
 
 /** How many live-token protocols the Live token view carries, by market cap. */
@@ -235,8 +235,8 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
     const p = index.get(slug);
     if (p !== undefined) chosen.set(slug, p);
   }
-  // The early radar: pre-token protocols below the watchlist floor, by TVL, capped. Never a replacement
-  // for a watchlist row: a chosen protocol stays chosen.
+  // The early radar: every remaining eligible pre-token record, including records above the watchlist
+  // floor that the house's screening rule left out. The watchlist is a floor, never a ceiling.
   const early = snapshot.protocols
     .filter((p) => !chosen.has(p.slug) && isRankable(p))
     .sort((a, b) => b.tvl_usd - a.tvl_usd || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
