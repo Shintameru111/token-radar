@@ -1,4 +1,4 @@
-# Changelog
+## 2.3.0 · Competition readiness · November 30, 2026\n\n- Expanded the ranked universe to all conservatively eligible tokenless records in the sealed snapshot, including eligible records above the watchlist floor, while preserving full watchlist coverage.\n- Corrected token-status classification to use the snapshot's token identifiers rather than market-cap availability alone.\n- Added category-aware, risk-conscious six-step activity plans to protocol dossiers, with explicit checks for live incentives, fees, eligibility, contract safety and exit paths.\n- Added local preflight checks for board integrity, dashboard network references, and screenshot image dimensions before dossier generation.\n- Kept the implied-value formula transparent and labelled it as a heuristic, not a forecast or airdrop promise.\n\n# Changelog
 
 ## 2.2.1 · Filter dialog fix · November 30, 2026
 
