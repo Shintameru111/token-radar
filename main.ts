@@ -1,4 +1,4 @@
-// Deterministic entry point for the Token Radar snapshot competition.
+// Deterministic entry point for the ReSignal snapshot competition build.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +35,7 @@ const snapshotPath = inputReference.endsWith(".json")
   ? inputReference
   : join(inputReference, "snapshot.json");
 if (!existsSync(snapshotPath)) {
-  process.stderr.write(`Token Radar needs the sealed snapshot at ${snapshotPath}; pass --input <file-or-directory>.\n`);
+  process.stderr.write(`ReSignal needs the sealed snapshot at ${snapshotPath}; pass --input <file-or-directory>.\n`);
   process.exit(2);
 }
 
@@ -79,4 +79,5 @@ const dossierOptions = {
 const dossier = assembleDossier(destination, dossierOptions);
 writeFileSync(join(destination, "dossier.json"), dossier);
 writeFileSync(join(destination, "audit.json"), `${JSON.stringify(snapshotAudit, null, 2)}\n`);
-process.stdout.write(`Token Radar wrote ${rankedRows.length} ranked rows from ${snapshot.protocols.length} protocols.\n`);
+process.stdout.write(`ReSignal wrote ${rankedRows.length} ranked rows from ${snapshot.protocols.length} protocols.\n`);
+
