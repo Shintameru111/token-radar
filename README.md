@@ -4,7 +4,7 @@ A static, reproducible dashboard for exploring tokenless protocols from the seal
 
 ## Run
 
-Requires Node.js 22.18 or newer. From this directory:
+Requires Node.js 22.18 or newer. The evaluator supplies the sealed snapshot under `/input`. For a local run, put a copy of the competition snapshot at `input/snapshot.json` (that sealed input is intentionally excluded from the public source tree), then run from this directory:
 
 ```powershell
 node .\main.ts --input .\input\snapshot.json --output .\out
