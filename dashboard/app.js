@@ -1,4 +1,4 @@
-/* Token Radar — snapshot-backed research terminal. No network calls, mock series, or fabricated fields. */
+/* ReSignal by RemuStudio — snapshot-backed research terminal. No network calls, mock series, or fabricated fields. */
 (function () {
   'use strict';
 
@@ -6,7 +6,7 @@
   var AUDIT = window.RADAR_AUDIT || null;
   var root = document.getElementById('board');
   if (!DATA || !root) {
-    if (root) { root.setAttribute('aria-busy', 'false'); root.textContent = 'Token Radar data is unavailable. Rebuild the dashboard from the sealed snapshot.'; }
+    if (root) { root.setAttribute('aria-busy', 'false'); root.textContent = 'ReSignal data is unavailable. Rebuild the dashboard from the sealed snapshot.'; }
     return;
   }
 
@@ -83,7 +83,8 @@
     { id: 'methodology', label: 'Scoring methodology', icon: 'ƒ', group: 'Intelligence' },
     { id: 'audit', label: 'Data audit & sources', icon: '◈', group: 'Intelligence' },
     { id: 'exports', label: 'Export center', icon: '⇩', group: 'Tools' },
-    { id: 'settings', label: 'Settings', icon: '⚙', group: 'System' }
+    { id: 'settings', label: 'Settings', icon: '⚙', group: 'System' },
+    { id: 'about', label: 'About ReSignal', icon: 'ⓘ', group: 'System' }
   ];
   function routeTitle() { var r = ROUTES.find(function (item) { return item.id === state.route; }); return r ? r.label : 'Overview'; }
   function competitionRow(r) { return competition.has(r.slug); }
@@ -151,7 +152,7 @@
   }
   function sidebar() {
     var side = el('aside', { class: 'sidebar' + (prefs.collapsed ? ' collapsed' : '') + (state.mobileNav ? ' mobile-open' : ''), 'aria-label': 'Primary navigation' });
-    side.appendChild(el('a', { href: '#/overview', class: 'brand', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', text: 'T' }), el('span', { class: 'brand-copy' }, el('b', { text: 'TOKEN RADAR 2.0' }), el('small', { text: 'HYBRID CRYPTO INTELLIGENCE' }))));
+    side.appendChild(el('a', { href: '#/overview', class: 'brand', 'aria-label': 'ReSignal by RemuStudio — Overview', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', html: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29V11h11a7 7 0 0 1 2.7 13.5L30 31h-7l-6-6h-2v6zM15 16v4h5a2 2 0 1 0 0-4z"/><path class="brand-signal" d="M28 12q5 8 0 16"/></svg>' }), el('span', { class: 'brand-copy' }, el('b', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))));
     var groups = Array.from(new Set(ROUTES.map(function (r) { return r.group; })));
     groups.forEach(function (group) {
       var navGroup = el('div', { class: 'nav-group' }, el('p', { class: 'nav-label', text: group }));
@@ -299,7 +300,7 @@
     var meanTVL = boardRows.reduce(function (s, r) { return s + r.tvl_usd; }, 0) / Math.max(1, boardRows.length);
     var totalTVL = boardRows.reduce(function (s, r) { return s + r.tvl_usd; }, 0);
     var recent = AUDIT && AUDIT.momentum_extremes ? AUDIT.momentum_extremes.strongest.slice(0, 2).concat(AUDIT.momentum_extremes.weakest.slice(0, 2)) : [];
-    var header = pageHeading('SEALED SNAPSHOT · ' + DATA.as_of, 'Signal over speculation.', 'Research tokenless protocols using one transparent snapshot. Explore the inputs, compare opportunities, and decide what merits deeper diligence.', button('Explore protocols', function () { navigate('discovery'); }, 'button button-primary'));
+    var header = pageHeading('RESIGNAL BY REMUSTUDIO · ' + DATA.as_of, 'Discover. Analyze. Anticipate.', 'Blockchain Protocol Intelligence & Research Platform. Research tokenless protocols using one transparent snapshot, compare opportunities, and decide what merits deeper diligence.', button('Explore protocols', function () { navigate('discovery'); }, 'button button-primary'));
     var metrics = el('div', { class: 'metrics-grid' }, metric('Protocols analyzed', number.format(AUDIT ? AUDIT.coverage.snapshot_protocols : allRows.length), 'Protocols in the source snapshot', '◈'), metric('Tokenless ranked', number.format(DATA.rows.length), 'Includes all ' + number.format(DATA.watchlist_size) + ' competition watchlist entries', '↗', 'green'), metric('Tokenized shown apart', number.format(DATA.live.length), 'Live token set stays outside model ranks', '◉', 'cyan'), metric('Watchlist coverage', AUDIT ? AUDIT.coverage.watchlist.present + ' / ' + AUDIT.coverage.watchlist.total : DATA.watchlist_size + ' / ' + DATA.watchlist_size, AUDIT ? AUDIT.coverage.watchlist.coverage_pct + '% of required entries found' : 'Competition list', '☆'));
     var totals = el('div', { class: 'metrics-grid metrics-subgrid' }, metric('Aggregate TVL · tokenless', money(totalTVL), 'Across scored rows in the sealed snapshot', 'Σ'), metric('Average TVL · tokenless', money(meanTVL), 'Arithmetic mean; snapshot values only', 'μ'), metric('Most modeled value', boardRows[0] ? boardRows[0].name + ' · ' + money(boardRows[0].implied_value_usd) : '—', 'Prioritization heuristic, not market cap', '⌁'), metric('7 day positive moves', number.format(boardRows.filter(function (r) { return r.change_7d > 0; }).length), 'Observed change field in this snapshot', '↗', 'green'));
     var opportunities = panel('Highest-ranked opportunities', 'Click any protocol to inspect its snapshot fields and scoring breakdown.', table(boardRows.slice(0, 6)), 'table-panel');
@@ -399,7 +400,7 @@
     var selected = prefs.favoriteTab === 'favorites' ? userRows : competitionRows;
     var tabs = el('div', { class: 'segmented' }, button('Competition list · ' + competitionRows.length, function () { prefs.favoriteTab = 'competition'; savePrefs(); render(); }, prefs.favoriteTab === 'competition' ? 'selected' : ''), button('My favorites · ' + userRows.length, function () { prefs.favoriteTab = 'favorites'; savePrefs(); render(); }, prefs.favoriteTab === 'favorites' ? 'selected' : ''));
     var search = state.q.trim() ? selected.filter(function (r) { return matches(r, { ignoreFilters: true }); }) : selected;
-    var actions = button('Export this list', function () { download('token-radar-watchlist.csv', toCsv(search)); }, 'button button-quiet');
+    var actions = button('Export this list', function () { download('resignal-watchlist.csv', toCsv(search)); }, 'button button-quiet');
     var totals = el('div', { class: 'metrics-grid watchlist-stats' }, metric('Protocols in view', number.format(search.length), prefs.favoriteTab === 'competition' ? 'Original competition requirement' : 'Saved only on this browser', '☆'), metric('Aggregate TVL', money(search.reduce(function (s, r) { return s + r.tvl_usd; }, 0)), 'Sum of snapshot TVL fields', 'Σ'), metric('Positive 7d change', number.format(search.filter(function (r) { return r.change_7d > 0; }).length), 'Where the snapshot includes this field', '↗'), metric('Live token entries', number.format(search.filter(function (r) { return r.token_status === 'live'; }).length), 'Identified separately from tokenless ranks', '◉'));
     return el('div', { class: 'page' }, pageHeading('SAVED RESEARCH', 'My watchlist', 'The competition’s original 40-entry list is preserved separately from favorites you save on this device.', actions), totals, panel('Watchlist source', 'Favorite changes are stored in this browser only. The sealed competition list cannot be edited.', tabs, 'table-panel'), panel(prefs.favoriteTab === 'competition' ? 'Competition watchlist' : 'Personal favorites', number.format(search.length) + ' protocols · use global search to narrow the list.', table(search, { select: true, favorites: true }), 'table-panel'));
   }
@@ -479,7 +480,7 @@
     var missing = el('div', { class: 'quality-grid' }, missingFields.map(function (f) { return el('div', { class: 'quality-item' }, el('span', { class: 'quality-mark ' + (f[1] ? 'bad' : 'good'), text: f[1] ? '!' : '✓' }), el('span', { text: f[0] + ' missing' }), el('b', { text: number.format(f[1]) })); }));
     var snapshot = el('dl', { class: 'metadata-grid' });
     [['Schema', report.schema], ['As of', report.snapshot.as_of], ['Source', report.snapshot.source], ['TVL floor', money(report.snapshot.floor_usd)], ['Protocols in snapshot', number.format(report.coverage.snapshot_protocols)], ['Ranked tokenless rows', number.format(report.coverage.pre_token_rows)], ['Separate live token rows', number.format(report.coverage.live_token_rows)], ['Competition watchlist coverage', report.coverage.watchlist.present + ' / ' + report.coverage.watchlist.total + ' (' + report.coverage.watchlist.coverage_pct + '%)']].forEach(function (p) { snapshot.append(el('dt', { text: p[0] }), el('dd', { text: p[1] })); });
-    var audit = el('a', { class: 'button button-quiet', href: '#', onclick: function (e) { e.preventDefault(); download('token-radar-audit.json', JSON.stringify(report, null, 2), 'application/json'); } }, 'Download audit JSON');
+    var audit = el('a', { class: 'button button-quiet', href: '#', onclick: function (e) { e.preventDefault(); download('resignal-audit.json', JSON.stringify(Object.assign({ product: 'ReSignal by RemuStudio' }, report), null, 2), 'application/json'); } }, 'Download audit JSON');
     return el('div', { class: 'page' }, pageHeading('PROVENANCE & VALIDATION', 'Data audit & sources', 'Every displayed metric can be traced to the sealed dataset. Snapshot fields are not live market data.', audit), panel('Snapshot metadata', 'Source label supplied by the snapshot input; no network refresh is active.', snapshot, 'table-panel'), panel('Data validation', allGood ? 'All implemented integrity checks passed.' : 'One or more integrity checks need review.', quality, 'table-panel'), panel('Field completeness · ranked tokenless set', 'Missing values are shown as unavailable; they are not filled from outside sources.', missing, 'table-panel'), panel('Source and scope', 'This dashboard preserves the 40-entry competition watchlist, the ranked tokenless board, and the separate live token set.', el('div', { class: 'source-box' }, el('p', { text: 'Snapshot source: ' + report.snapshot.source }), el('p', { text: 'Snapshot date: ' + report.snapshot.as_of + '. Changes are only the source snapshot’s 7 day field; no previous snapshots are bundled.' }), el('p', { text: 'Missing or invalid data is surfaced as unavailable. The downloadable report contains the detailed validation lists.' }), audit), 'table-panel'));
   }
   function download(filename, body, type) {
@@ -491,18 +492,18 @@
   function toCsv(rows) {
     var keys = ['rank', 'name', 'slug', 'category', 'chains', 'tvl_usd', 'change_7d', 'age_days', 'token_status', 'implied_value_usd', 'mcap_usd'];
     var quote = function (v) { return '"' + String(v == null ? '' : Array.isArray(v) ? v.join('|') : v).replace(/"/g, '""') + '"'; };
-    return [keys.join(','), rows.map(function (r) { return keys.map(function (k) { return quote(r[k]); }).join(','); }).join('\r\n')].join('\r\n');
+    return [['product'].concat(keys).join(','), rows.map(function (r) { return [quote('ReSignal by RemuStudio')].concat(keys.map(function (k) { return quote(r[k]); })).join(','); }).join('\r\n')].join('\r\n');
   }
   function exportsPage() {
     var selected = state.compare.map(function (s) { return allRows.find(function (r) { return r.slug === s; }); }).filter(Boolean);
     var favorites = allRows.filter(favoriteRow);
     var options = [
-      ['Full protocol ranking · CSV', 'Tokenless rank, TVL, 7 day change, age, status, implied score, and market cap where available.', function () { download('token-radar-ranking.csv', toCsv(allRows)); }],
-      ['Full protocol dataset · JSON', 'All rows available to this dashboard, including token status.', function () { download('token-radar-protocols.json', JSON.stringify({ as_of: DATA.as_of, source: DATA.source, rows: allRows }, null, 2), 'application/json'); }],
-      ['Personal favorites · CSV', favorites.length + ' favorites stored in this browser.', function () { download('token-radar-favorites.csv', toCsv(favorites)); }],
-      ['Research workspace · JSON', Object.keys(noteMap).length + ' protocol notes and local annotations.', function () { download('token-radar-workspace.json', JSON.stringify({as_of:DATA.as_of,notes:noteMap,tags:getMap('token-radar.tags.v1'),updated:getMap('token-radar.note-times.v1')},null,2), 'application/json'); }],
-      ['Comparison · CSV', selected.length + ' selected; choose two to five on the comparison page.', function () { download('token-radar-comparison.csv', toCsv(selected)); }],
-      ['Snapshot audit · JSON', 'Integrity, coverage, distributions, and concentration from the generated audit.', function () { if (AUDIT) download('token-radar-audit.json', JSON.stringify(AUDIT, null, 2), 'application/json'); }]
+      ['Full protocol ranking · CSV', 'Tokenless rank, TVL, 7 day change, age, status, implied score, and market cap where available.', function () { download('resignal-ranking.csv', toCsv(allRows)); }],
+      ['Full protocol dataset · JSON', 'All rows available to this dashboard, including token status.', function () { download('resignal-protocols.json', JSON.stringify({ product: 'ReSignal by RemuStudio', as_of: DATA.as_of, source: DATA.source, rows: allRows }, null, 2), 'application/json'); }],
+      ['Personal favorites · CSV', favorites.length + ' favorites stored in this browser.', function () { download('resignal-favorites.csv', toCsv(favorites)); }],
+      ['Research workspace · JSON', Object.keys(noteMap).length + ' protocol notes and local annotations.', function () { download('resignal-workspace.json', JSON.stringify({product:'ReSignal by RemuStudio',as_of:DATA.as_of,notes:noteMap,tags:getMap('token-radar.tags.v1'),updated:getMap('token-radar.note-times.v1')},null,2), 'application/json'); }],
+      ['Comparison · CSV', selected.length + ' selected; choose two to five on the comparison page.', function () { download('resignal-comparison.csv', toCsv(selected)); }],
+      ['Snapshot audit · JSON', 'Integrity, coverage, distributions, and concentration from the generated audit.', function () { if (AUDIT) download('resignal-audit.json', JSON.stringify(Object.assign({ product: 'ReSignal by RemuStudio' }, AUDIT), null, 2), 'application/json'); }]
     ];
     return el('div', { class: 'page' }, pageHeading('PORTABLE RESEARCH', 'Export center', 'Download the data currently available in your browser. Exports do not add live or historical fields.'), el('div', { class: 'export-grid' }, options.map(function (o) { return el('article', { class: 'export-card' }, el('span', { class: 'export-icon', text: '⇩' }), el('h2', { text: o[0] }), el('p', { class: 'muted', text: o[1] }), button('Download', o[2], 'button button-primary')); })));
   }
@@ -516,8 +517,11 @@
     var charts=el('div',{class:'segmented'},button('Bars',function(){prefs.chartType='bars';savePrefs();render();},prefs.chartType!=='table'?'selected':''),button('Values',function(){prefs.chartType='table';savePrefs();render();},prefs.chartType==='table'?'selected':''));
     return el('div', { class: 'page' }, pageHeading('PERSONALIZE', 'Settings', 'Preferences and favorites stay in this browser. The competition watchlist and scored dataset remain unchanged.'), panel('Appearance', 'Choose a comfortable display for your research session.', el('div', { class: 'settings-list' }, el('div', null, el('b', { text: 'Color theme' }), el('p', { class: 'muted', text: 'Dark terminal or light reading theme. First visit follows your system preference.' }), themes), el('div', null, el('b', { text: 'Table density' }), el('p', { class: 'muted', text: 'Change row spacing throughout the dashboard.' }), density), el('div', null, el('b', { text: 'Chart style' }), el('p', { class: 'muted', text: 'Switch analytical distributions between bars and compact values.' }), charts), el('div', null, el('b', { text: 'Navigation' }), el('p', { class: 'muted', text: 'Save a collapsed sidebar for more room.' }), sidebar), el('div', null, el('b', { text: 'Default dashboard view' }), el('p', { class: 'muted', text: 'Used when opening the app without a route in the URL.' }), defaultView), el('div', null, el('b', { text: 'Local data' }), el('p', { class: 'muted', text: 'Clear favorites, notes, tags, and visual preferences from this browser.' }), reset)), 'settings-panel'), panel('Data preferences', 'Snapshot source: ' + DATA.source + ' · ' + DATA.as_of + '. Live refresh is unavailable in the current dataset.', el('div', { class: 'info-banner' }, el('span', { text: 'No account or server sync is used for personal preferences.' })), 'settings-panel'));
   }
+  function aboutPage() {
+    return el('div', { class: 'page' }, pageHeading('ABOUT THE PLATFORM', 'ReSignal', 'Discover. Analyze. Anticipate.'), panel('ReSignal by RemuStudio', 'Blockchain Protocol Intelligence & Research Platform.', el('div', { class: 'about-copy' }, el('p', { text: 'ReSignal helps researchers explore blockchain protocols through reproducible, transparent snapshot analysis.' }), el('p', { text: 'The dashboard combines protocol discovery, opportunity screening, rankings, comparison, dossiers, ecosystem analytics, and private research notes in one workspace.' }), el('p', { text: 'Analysis is based on the dated snapshot shown in the dashboard. Modeled scores are prioritization heuristics, not token valuations, financial advice, or forecasts. Live-token protocols remain separate from tokenless model ranks.' }), el('a', { class: 'button button-quiet', href: 'https://github.com/Shintameru111/token-radar', target: '_blank', rel: 'noopener noreferrer', text: 'Source repository' })), 'about-panel'), panel('Product identity', 'ReSignal is a RemuStudio product.', el('div', { class: 'about-brand' }, el('span', { class: 'brand-mark', html: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29V11h11a7 7 0 0 1 2.7 13.5L30 31h-7l-6-6h-2v6zM15 16v4h5a2 2 0 1 0 0-4z"/><path class="brand-signal" d="M28 12q5 8 0 16"/></svg>' }), el('div', null, el('strong', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))))) ;
+  }
   function routePage() {
-    return ({ overview: overview, discovery: discovery, markets: markets, radar: opportunityRadar, rankings: rankings, watchlist: watchlist, compare: comparePage, dossiers: dossiersPage, ecosystems: ecosystems, workspace: workspace, methodology: methodology, audit: auditPage, exports: exportsPage, settings: settings })[state.route]();
+    return ({ overview: overview, discovery: discovery, markets: markets, radar: opportunityRadar, rankings: rankings, watchlist: watchlist, compare: comparePage, dossiers: dossiersPage, ecosystems: ecosystems, workspace: workspace, methodology: methodology, audit: auditPage, exports: exportsPage, settings: settings, about: aboutPage })[state.route]();
   }
   function dossier(slug) {
     var r = allRows.find(function (row) { return row.slug === slug; });
@@ -555,7 +559,8 @@
     var page;
     try { page = routePage(); }
     catch (error) { page = el('div', { class: 'page' }, pageHeading('RENDER ERROR', 'This view could not be loaded', 'The snapshot remains untouched. Try another module or reload the dashboard.'), el('pre', { class: 'warning-note', text: error && error.message ? error.message : 'Unknown rendering error' })); }
-    layout.append(sidebar(), el('div', { class: 'main-shell' }, topbar(), el('main', { class: 'content', id: 'main-content' }, page), el('footer', { class: 'app-footer' }, el('span', { text: 'TOKEN RADAR · ' + DATA.model_version }), el('span', { text: DATA.source + ' · ' + DATA.as_of }), el('span', { text: 'Snapshot intelligence · no live feed' }))));
+    document.title = routeTitle() + ' · ReSignal by RemuStudio';
+    layout.append(sidebar(), el('div', { class: 'main-shell' }, topbar(), el('main', { class: 'content', id: 'main-content' }, page), el('footer', { class: 'app-footer' }, el('span', { text: 'ReSignal by RemuStudio · ' + DATA.model_version }), el('span', { text: DATA.source + ' · ' + DATA.as_of }), el('span', { text: 'Snapshot intelligence · no live feed' }))));
     root.appendChild(layout);
     root.setAttribute('aria-busy', 'false');
     if (state.notice) {
