@@ -473,7 +473,7 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
   const known = new Set(snapshot.protocols.map((p) => p.slug));
   const slugs = new Set<string>();
   for (const r of board) {
-    if (typeof r.slug !== 'string' || r.slug.length < 1 || r.slug.length > 128 || /\\s/.test(r.slug)) return 'a board row has an invalid slug';
+    if (typeof r.slug !== 'string' || r.slug.length < 1 || r.slug.length > 128 || /\s/.test(r.slug)) return 'a board row has an invalid slug';
     if (!known.has(r.slug)) return `${r.slug} is not present in the snapshot`;
     if (slugs.has(r.slug)) return `duplicate protocol slug: ${r.slug}`;
     slugs.add(r.slug);
@@ -487,8 +487,8 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
     if (!Number.isSafeInteger(r.rank) || r.rank !== i + 1) return `rank sequence is invalid at position ${i + 1}`;
     if (!Number.isSafeInteger(r.implied_value_usd) || r.implied_value_usd <= 0 || r.implied_value_usd > 100_000_000_000_000) return `${r.slug} has an invalid implied value`;
     if (i > 0 && r.implied_value_usd > ranked[i - 1]!.implied_value_usd) return `${r.slug} rises above the preceding rank on implied value`;
-    if (r.farm_steps.length < 3 || r.farm_steps.length > 12) return `${r.slug} has ${r.farm_steps.length} farm steps`;
     if (!Array.isArray(r.farm_steps)) return `${r.slug} has no farm-step array`;
+    if (r.farm_steps.length < 3 || r.farm_steps.length > 12) return `${r.slug} has ${r.farm_steps.length} farm steps`;
     for (const step of r.farm_steps) {
       if (typeof step !== 'string') return `${r.slug} has a non-text farm step`;
       const length = step.trim().length;
