@@ -199,8 +199,8 @@ const EXCLUDED_CATEGORIES = new Set([
   'Bridge', 'Canonical Bridge', 'Liquid Staking', 'Liquid Restaking', 'Restaked BTC', 'CEX',
 ]);
 const BRIDGE_OR_STAKING_CATEGORY = /bridge|liquid staking|liquid restaking|restaked btc/i;
-const WRAPPED_OR_STAKED = /\\b(wrapped|staked|staking)\\b/i;
-const EXCHANGE_PREFIX = /^(Binance|Coinbase|Bybit|Kraken|Bitget|OKX|Bitfinex|Gemini)\\b/i;
+const WRAPPED_OR_STAKED = /\b(wrapped|staked|staking)\b/i;
+const EXCHANGE_PREFIX = /^(Binance|Coinbase|Bybit|Kraken|Bitget|OKX|Bitfinex|Gemini)\b/i;
 
 /** Conservative screen for obvious wrappers, staking derivatives, bridges and exchange products. */
 export function isRankable(p: SnapshotProtocol): boolean {
