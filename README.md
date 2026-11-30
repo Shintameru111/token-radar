@@ -22,6 +22,10 @@ Analytics are derived from the single dated snapshot; the dashboard does not inv
 
 The build writes the ranked board, audit report, dossier, dashboard data and supplied screenshots into the output directory.
 
+## GitHub Pages
+
+The repository root is the Pages entrypoint. `index.html` loads the dashboard assets from `dashboard/` and the generated `data.js` from the same directory level. To refresh the published snapshot, rebuild `out/`, copy `out/data.js` to the repository root, then commit and push that generated file with any dashboard changes. The raw competition input remains excluded from the repository.
+
 ## Model
 
 For each protocol, implied value is computed from the snapshot as:
