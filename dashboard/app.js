@@ -24,7 +24,7 @@
   var boardRows = DATA.rows.map(function (r) { return Object.assign({}, r, { token_status: 'pre-token' }); });
   var liveRows = DATA.live.map(function (r) { return Object.assign({}, r, { rank: null, age_days: null, implied_value_usd: null, token_status: 'live' }); });
   var allRows = boardRows.concat(liveRows);
-  var state = { route: 'overview', q: '', category: 'all', chain: 'all', status: 'all', tvlMin: '', tvlMax: '', age: 'all', growth: 'all', sort: 'implied', dir: -1, view: 'table', ranking: '10', rankMode: 'overall', ecosystem: 'all', compare: [], notice: false, mobileNav: false, page: 1, workspaceQ: '', radarChain: 'all', chartType: 'bars', showColumns: false };
+  var state = { route: 'overview', q: '', category: 'all', chain: 'all', status: 'all', tvlMin: '', tvlMax: '', age: 'all', growth: 'all', sort: 'implied', dir: -1, view: 'table', ranking: '10', rankMode: 'overall', ecosystem: 'all', compare: [], notice: false, mobileNav: false, page: 1, workspaceQ: '', radarChain: 'all', radarStatus: 'all', chartType: 'bars', showColumns: false };
   var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   var compactUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
   var number = new Intl.NumberFormat('en-US');
