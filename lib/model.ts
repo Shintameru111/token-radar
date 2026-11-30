@@ -64,7 +64,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-1';
+export const MODEL_VERSION = 'radar-1.1';
 
 /** How many pre-token protocols below the watchlist floor the early radar carries, by TVL. */
 export const EARLY_ROWS = 160;
@@ -120,6 +120,7 @@ export interface RadarRow {
   implied_value_usd: number;
   growth_multiplier: number;
   maturity_multiplier: number;
+  farm_steps: string[];
 }
 
 /** A live-token protocol: it already trades, so the board shows the market's own value, not a model's. */
@@ -190,12 +191,23 @@ const VERSIONED = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/;
 
 /** Whether a protocol records no token at all. */
 export function isPreToken(p: SnapshotProtocol): boolean {
-  return p.mcap_usd === null && p.gecko_id === null && p.symbol === null;
+  // The competition defines token status from these two identifiers, not market-cap availability.
+  return p.gecko_id === null && p.symbol === null;
 }
 
-/** Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool. */
+const EXCLUDED_CATEGORIES = new Set([
+  'Bridge', 'Canonical Bridge', 'Liquid Staking', 'Liquid Restaking', 'Restaked BTC', 'CEX',
+]);
+const WRAPPED_OR_STAKED = /\\b(wrapped|staked|staking)\\b/i;
+const EXCHANGE_PREFIX = /^(Binance|Coinbase|Bybit|Kraken|Bitget|OKX|Bitfinex|Gemini)\\b/i;
+
+/** Conservative screen for obvious wrappers, staking derivatives, bridges and exchange products. */
 export function isRankable(p: SnapshotProtocol): boolean {
-  return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name);
+  return isPreToken(p)
+    && !EXCLUDED_CATEGORIES.has(p.category ?? '')
+    && !VERSIONED.test(p.name)
+    && !WRAPPED_OR_STAKED.test(p.name)
+    && !EXCHANGE_PREFIX.test(p.name);
 }
 
 /** The snapshot's protocol by slug. */
@@ -275,78 +287,79 @@ function chainOf(p: SnapshotProtocol): string {
   return p.chains.length > 0 ? p.chains[0]! : 'its main chain';
 }
 
-/** How much capital one farm position needs, from the protocol's own TVL. */
-function capitalFor(p: SnapshotProtocol): number {
-  if (p.tvl_usd >= 5_000_000_000) return 250;
-  if (p.tvl_usd >= 1_000_000_000) return 150;
-  if (p.tvl_usd >= 100_000_000) return 100;
-  return 50;
-}
-
-/** How long to hold, from the protocol's age: younger protocols get a longer qualifying window. */
-function holdDaysFor(age: number | null): number {
-  if (age === null) return 30;
-  if (age < 180) return 60;
-  if (age < 365) return 45;
-  return 30;
-}
-
-/** The category's one action, in the words a farmer can follow. */
-function actionFor(p: SnapshotProtocol, capital: number, chain: string): string {
+/** Category-aware action guidance; it never assumes an incentive programme exists. */
+function coreAction(p: SnapshotProtocol, chain: string): string {
   const c = (p.category ?? '').toLowerCase();
-  const name = p.name;
-  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Supply $${capital} of USDC to ${name} on ${chain} and keep the position open.`;
-  if (c.includes('dex') || c.includes('yield') || c.includes('leveraged farm')) return `Provide $${capital} of liquidity to ${name}'s main pool on ${chain} and keep the position open.`;
-  if (c.includes('bridge')) return `Bridge $${capital} of USDC to ${chain} through ${name} and use the bridged funds in its app.`;
-  if (c.includes('staking') || c.includes('restak')) return `Stake $${capital} of the chain's staking asset through ${name} and keep the receipt.`;
-  if (c.includes('perpetual') || c.includes('derivative')) return `Deposit $${capital} of USDC as margin on ${name} and open one small hedge.`;
-  if (c.includes('prediction')) return `Fund $${capital} and place one market position on ${name}.`;
-  if (c.includes('curator') || c.includes('allocator')) return `Deposit $${capital} into a ${name} vault on ${chain} and keep the shares.`;
-  if (c.includes('stable')) return `Mint or deposit $${capital} of the stable asset through ${name} on ${chain}.`;
-  if (c.includes('rwa')) return `Mint $${capital} of the protocol's yield asset on ${chain} and hold it.`;
-  if (c.includes('insurance')) return `Buy $${capital} of cover from ${name} on ${chain} and keep the policy.`;
-  return `Deposit $${capital} of USDC into ${name} on ${chain} and keep the position open.`;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) {
+    return `If ${p.name} has a permissionless lending market on ${chain}, supply only a small supported asset after checking collateral quality, utilization, liquidation rules and withdrawal terms; do not borrow just to chase points.`;
+  }
+  if (c.includes('dex') || c.includes('exchange') || c.includes('swap')) {
+    return `If ${p.name} has a live pool on ${chain}, make a small genuine swap or provide liquidity only after checking pool depth, fees and impermanent-loss exposure; avoid wash trading.`;
+  }
+  if (c.includes('vault') || c.includes('curator') || c.includes('allocator') || c.includes('yield')) {
+    return `Inspect a ${p.name} vault on ${chain}: read its underlying strategy, assets, fees, withdrawal queue and contract risk, then make a small deposit only if the risks and exit path are acceptable.`;
+  }
+  if (c.includes('bridge')) {
+    return `If ${p.name} supports a route to or from ${chain}, test it with the smallest useful transfer first; verify the official route, destination address, bridge status and quoted fee before moving more.`;
+  }
+  if (c.includes('rwa') || c.includes('real world')) {
+    return `Check whether ${p.name} permits your jurisdiction and wallet to use its ${chain} product; review issuer, redemption, custody and lock-up terms, and do not bypass KYC or eligibility restrictions.`;
+  }
+  if (c.includes('stable')) {
+    return `If ${p.name} supports minting, redemption or swaps on ${chain}, test the smallest supported amount and review reserves, redemption limits, peg risk and fees before increasing exposure.`;
+  }
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('options')) {
+    return `Prefer an official testnet or non-trading quest for ${p.name}; do not open leveraged positions solely for incentives. If you already use it, understand funding, liquidation and execution fees first.`;
+  }
+  if (c.includes('staking') || c.includes('restak')) {
+    return `If ${p.name} offers native staking on ${chain}, verify validator or operator selection, slashing exposure, unbonding time and receipt-token liquidity before staking a small amount.`;
+  }
+  if (c.includes('prediction')) {
+    return `Use a public demo or testnet for ${p.name} if available; otherwise participate only with a small amount you can afford to lose after checking market resolution rules and liquidity.`;
+  }
+  if (c.includes('insurance')) {
+    return `Review the coverage exclusions, claim process, counterparty and policy duration at ${p.name}; buy cover only for a real risk you already need to manage, not merely to qualify for rewards.`;
+  }
+  return `Explore the core user flow that ${p.name} documents for ${chain}; use a testnet or read-only feature first, and make a small on-chain action only when its purpose, fees and exit path are clear.`;
 }
 
 /**
- * A protocol's farm plan: six steps, each an action with a cost and a time. The plan is derived from
- * the protocol's own record (category, chains, TVL, age), never from a hand-written list of names.
+ * Six practical, risk-aware steps derived from the snapshot's category and chain.
+ * The snapshot contains no app URLs, points programme, gas quotes or contract addresses,
+ * so the plan explicitly asks the reader to verify those from the protocol's official docs.
  */
-export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
+export function farmSteps(p: SnapshotProtocol, _age: number | null): FarmStep[] {
   const chain = chainOf(p);
-  const capital = capitalFor(p);
-  const hold = holdDaysFor(age);
-  const action = actionFor(p, capital, chain);
   return [
     {
-      text: `Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.`,
-      cost: 'under $3 of gas for the first transaction',
-      time: '5 minutes',
-    },
-    {
-      text: action,
-      cost: `$${capital} of capital and about $${capital >= 150 ? 8 : 4} of gas`,
-      time: '15 minutes to set up',
-    },
-    {
-      text: `Make one qualifying action each week, such as a deposit, a borrow, a swap or a vote.`,
-      cost: 'about $2 of gas a week',
-      time: '10 minutes a week',
-    },
-    {
-      text: `Hold the position for at least ${hold} days so the activity is counted in more than one snapshot.`,
-      cost: `the $${capital} stays in the position`,
-      time: `${hold} days`,
-    },
-    {
-      text: `Before you withdraw, open the protocol's own points or rewards page and claim only from the link it publishes.`,
-      cost: 'no fee to check, and never pay to claim',
+      text: `Find ${p.name}'s official website from its verified documentation or social account, then confirm the ${chain} app URL and contract addresses there; the snapshot does not provide links.`,
+      cost: 'No transaction cost; never trust sponsored links or unsolicited claim sites',
       time: '10 minutes',
     },
     {
-      text: `Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it.`,
-      cost: 'nothing but the log',
-      time: '5 minutes',
+      text: `Use a separate wallet for ${p.name}, keep its recovery phrase offline, check the connected network is ${chain}, and fund only the amount you are prepared to risk.`,
+      cost: 'No fixed budget; wallet funding and network gas vary',
+      time: '5–10 minutes',
+    },
+    {
+      text: coreAction(p, chain),
+      cost: 'Use the smallest supported test amount; check the wallet fee quote before signing',
+      time: '10–20 minutes, if the feature is available',
+    },
+    {
+      text: `Open ${p.name}'s official points, quests or rewards page and confirm that a programme is actually live, its dates and eligibility; if none is published, record “no verified programme” rather than assuming an airdrop.`,
+      cost: 'No cost to verify; do not pay an activation or claim fee',
+      time: '5–10 minutes',
+    },
+    {
+      text: `Repeat only a useful action that the official programme explicitly recognises and only while its expected benefit justifies fees; avoid wash trading, spam, sybil activity and unnecessary capital rotation.`,
+      cost: 'Variable network and protocol fees; stop if costs exceed your budget',
+      time: 'Review weekly; no minimum holding period is guaranteed',
+    },
+    {
+      text: `Log dates, transaction hashes, assets, fees and any points shown by ${p.name}; review withdrawal or unbonding terms, then revoke unused approvals and exit when the risk or cost no longer makes sense.`,
+      cost: 'Usually no cost to record; exit and approval-revocation transactions may incur gas',
+      time: '5 minutes to log; allow the protocol's stated exit period',
     },
   ];
 }
@@ -384,6 +397,7 @@ export function radarRow(row: BoardRow): RadarRow {
     implied_value_usd: row.implied_value_usd,
     growth_multiplier: row.model.growth_multiplier,
     maturity_multiplier: row.model.maturity_multiplier,
+    farm_steps: row.farm_steps,
   };
 }
 
@@ -453,21 +467,30 @@ export function parseSnapshot(text: string): Snapshot {
 
 /** Why a board is not one the gate will take, or null: coverage, ranks, order, one shared implied value, and farm steps. */
 export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null {
-  const slugs = new Set(board.map((r) => r.slug));
-  const missing = snapshot.watchlist.filter((s) => !slugs.has(s));
-  if (missing.length > 0) return `the board misses ${missing.length} watchlist slug${missing.length === 1 ? '' : 's'}: ${missing.slice(0, 5).join(', ')}`;
-  const ranks = board.map((r) => r.rank).sort((a, b) => a - b);
-  for (let i = 0; i < ranks.length; i++) if (ranks[i] !== i + 1) return `rank ${i + 1} is ${ranks[i]}`;
-  for (let i = 1; i < board.length; i++) if (board[i]!.implied_value_usd > board[i - 1]!.implied_value_usd) return `row ${i + 1} outranks row ${i} on implied value`;
-  if (board.length >= 2 && board[0]!.implied_value_usd === board[board.length - 1]!.implied_value_usd) {
-    return `all ${board.length} rows share the same implied value $${board[0]!.implied_value_usd}: a board that ranks nothing by value is not a ranking`;
-  }
+  if (board.length < 100 || board.length > 4_000) return `board has ${board.length} rows; expected 100–4,000`;
+  const known = new Set(snapshot.protocols.map((p) => p.slug));
+  const slugs = new Set<string>();
   for (const r of board) {
-    const steps = r.farm_steps;
-    if (steps.length < 3 || steps.length > 12) return `${r.slug} has ${steps.length} farm steps`;
-    for (const s of steps) if (s.length < 20 || s.length > 600) return `${r.slug} has a farm step of ${s.length} characters`;
-    if (!Number.isSafeInteger(r.implied_value_usd) || r.implied_value_usd <= 0) return `${r.slug} has implied value ${r.implied_value_usd}`;
+    if (!known.has(r.slug)) return `${r.slug} is not present in the snapshot`;
+    if (slugs.has(r.slug)) return `duplicate protocol slug: ${r.slug}`;
+    slugs.add(r.slug);
+    if (!r.name.trim()) return `${r.slug} has no display name`;
   }
+  const missing = snapshot.watchlist.filter((slug) => !slugs.has(slug));
+  if (missing.length) return `the board misses ${missing.length} watchlist slugs: ${missing.slice(0, 5).join(', ')}`;
+  const ranked = [...board].sort((a, b) => a.rank - b.rank);
+  for (let i = 0; i < ranked.length; i++) {
+    const r = ranked[i]!;
+    if (!Number.isSafeInteger(r.rank) || r.rank !== i + 1) return `rank sequence is invalid at position ${i + 1}`;
+    if (!Number.isSafeInteger(r.implied_value_usd) || r.implied_value_usd <= 0 || r.implied_value_usd > 100_000_000_000_000) return `${r.slug} has an invalid implied value`;
+    if (i > 0 && r.implied_value_usd > ranked[i - 1]!.implied_value_usd) return `${r.slug} rises above the preceding rank on implied value`;
+    if (r.farm_steps.length < 3 || r.farm_steps.length > 12) return `${r.slug} has ${r.farm_steps.length} farm steps`;
+    for (const step of r.farm_steps) {
+      const length = step.trim().length;
+      if (length < 20 || length > 600) return `${r.slug} has a farm step of ${length} trimmed characters`;
+    }
+  }
+  if (ranked.length >= 2 && ranked[0]!.implied_value_usd === ranked[ranked.length - 1]!.implied_value_usd) return 'all rows share the same implied value';
   return null;
 }
 
