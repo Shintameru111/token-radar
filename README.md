@@ -10,7 +10,7 @@ Requires Node.js 22.18 or newer. The evaluator supplies the sealed snapshot unde
 node .\main.ts --input .\input\snapshot.json --output .\out
 ```
 
-Open `out/dashboard/index.html` in a browser. The program has no network dependency and writes the ranked board, dossier, dashboard data and supplied screenshots into the output directory.
+Open `out/dashboard/index.html` in a browser. The program has no network dependency and writes the ranked board, a downloadable snapshot audit, dossier, dashboard data and supplied screenshots into the output directory.
 
 ## Model
 

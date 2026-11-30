@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSyn
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { boardIssue as validateBoard, buildRadar as rankProtocols, dataScript as makeClientData, parseSnapshot as readSnapshot } from "./lib/model.ts";
+import { buildSnapshotAudit } from "./lib/audit.ts";
 import { buildDossier as assembleDossier } from "./vendor/makefun-board.ts";
 
 const repository = fileURLToPath(new URL(".", import.meta.url));
@@ -47,9 +48,10 @@ if (validationIssue) {
   process.exit(1);
 }
 
+const snapshotAudit = buildSnapshotAudit(snapshot, rankedRows, dashboardData.live_size);
 mkdirSync(destination, { recursive: true });
 writeFileSync(join(destination, "board.json"), `${JSON.stringify({ rows: rankedRows })}\n`);
-writeFileSync(join(destination, "data.js"), makeClientData(dashboardData));
+writeFileSync(join(destination, "data.js"), `${makeClientData(dashboardData)}\nwindow.RADAR_AUDIT = ${JSON.stringify(snapshotAudit)};\n`);
 
 const dashboardFiles = copyFlatFiles(join(repository, "dashboard"), join(destination, "dashboard"));
 const evidenceFiles = copyFlatFiles(join(repository, "screenshots"), join(destination, "screenshots"));
@@ -76,4 +78,5 @@ const dossierOptions = {
 };
 const dossier = assembleDossier(destination, dossierOptions);
 writeFileSync(join(destination, "dossier.json"), dossier);
+writeFileSync(join(destination, "audit.json"), `${JSON.stringify(snapshotAudit, null, 2)}\n`);
 process.stdout.write(`Token Radar wrote ${rankedRows.length} ranked rows from ${snapshot.protocols.length} protocols.\n`);

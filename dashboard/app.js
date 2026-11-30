@@ -352,6 +352,92 @@
     }
   }
 
+  function auditPanel() {
+    var report = window.RADAR_AUDIT;
+    if (!report) return null;
+    var section = document.createElement('section');
+    section.className = 'audit-panel';
+    section.setAttribute('aria-labelledby', 'audit-heading');
+
+    var heading = document.createElement('div');
+    heading.className = 'audit-heading';
+    var eyebrow = document.createElement('p');
+    eyebrow.className = 'eyebrow';
+    eyebrow.textContent = 'SNAPSHOT AUDIT';
+    var title = document.createElement('h2');
+    title.id = 'audit-heading';
+    title.textContent = 'Read the distribution behind the ranking';
+    var intro = document.createElement('p');
+    intro.className = 'audit-intro';
+    intro.textContent = 'Coverage and concentration make the model easier to challenge. These figures come from the same sealed snapshot as the board.';
+    heading.append(eyebrow, title, intro);
+    section.appendChild(heading);
+
+    var formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+    var currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
+    var metrics = document.createElement('div');
+    metrics.className = 'audit-grid';
+    function card(label, value, note) {
+      var element = document.createElement('article');
+      element.className = 'audit-card';
+      var name = document.createElement('span');
+      name.className = 'audit-label';
+      name.textContent = label;
+      var amount = document.createElement('strong');
+      amount.textContent = value;
+      var description = document.createElement('small');
+      description.textContent = note;
+      element.append(name, amount, description);
+      metrics.appendChild(element);
+    }
+    var coverage = report.coverage.watchlist;
+    card('Watchlist coverage', coverage.present + ' / ' + coverage.total, coverage.coverage_pct + '% of the required list appears in the board.');
+    card('Top ten concentration', formatter.format(report.concentration.top_ten_value_share_pct) + '%', 'Share of total modeled value assigned to the first ten rows.');
+    card('Median modeled value', currency.format(report.concentration.median_implied_value_usd || 0), 'Middle value among the ranked pre-token rows.');
+    card('Live tokens separated', formatter.format(report.coverage.live_token_rows), 'Shown outside the pre-token ranking.');
+    section.appendChild(metrics);
+
+    var detail = document.createElement('div');
+    detail.className = 'audit-detail';
+    var categories = document.createElement('div');
+    var categoryTitle = document.createElement('h3');
+    categoryTitle.textContent = 'Largest categories by modeled value';
+    categories.appendChild(categoryTitle);
+    report.distributions.categories.slice(0, 4).forEach(function (item) {
+      var line = document.createElement('p');
+      var label = document.createElement('span');
+      label.textContent = item.label + ' · ' + item.count + ' protocols';
+      var amount = document.createElement('strong');
+      amount.textContent = currency.format(item.implied_value_usd);
+      line.append(label, amount);
+      categories.appendChild(line);
+    });
+    detail.appendChild(categories);
+
+    var momentum = document.createElement('div');
+    var momentumTitle = document.createElement('h3');
+    momentumTitle.textContent = 'Largest seven-day moves';
+    momentum.appendChild(momentumTitle);
+    [report.momentum_extremes.strongest[0], report.momentum_extremes.weakest[0]].filter(Boolean).forEach(function (item) {
+      var line = document.createElement('p');
+      var label = document.createElement('span');
+      label.textContent = item.name;
+      var amount = document.createElement('strong');
+      amount.textContent = (item.change_7d > 0 ? '+' : '') + formatter.format(item.change_7d) + '%';
+      line.append(label, amount);
+      momentum.appendChild(line);
+    });
+    detail.appendChild(momentum);
+    section.appendChild(detail);
+
+    var download = document.createElement('a');
+    download.className = 'audit-download';
+    download.href = '../audit.json';
+    download.textContent = 'Download the full audit';
+    section.appendChild(download);
+    return section;
+  }
+
   function render() {
     app.textContent = '';
     var shell = el('div', { class: 'shell' });
@@ -359,7 +445,11 @@
     shell.appendChild(lede());
     shell.appendChild(controls());
     shell.appendChild(state.tab === 'pre-token' ? boardTable() : liveTable());
-    if (state.tab === 'pre-token') shell.appendChild(modelPanel());
+    if (state.tab === 'pre-token') {
+      shell.appendChild(modelPanel());
+      var audit = auditPanel();
+      if (audit) shell.appendChild(audit);
+    }
     app.appendChild(shell);
     app.setAttribute('aria-busy', 'false');
     if (!dialog.isConnected) app.appendChild(dialog);
