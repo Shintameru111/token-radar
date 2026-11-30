@@ -602,10 +602,13 @@
     if (r.token_status === 'pre-token') {
       breakdown.append(el('h3', { text: 'Score breakdown' }), el('div', { class: 'method-grid' }, [['Base TVL factor', money(r.tvl_usd * DATA.model.base_multiple)], ['Growth multiplier', String(r.growth_multiplier)], ['Maturity multiplier', String(r.maturity_multiplier)], ['Recomputed result', money(recompute(r))]].map(function (x) { return el('div', null, el('small', { text: x[0] }), el('b', { text: x[1] })); })), el('p', { class: 'muted', text: 'This heuristic is a prioritization aid, not a token valuation or return estimate.' }));
     } else breakdown.append(el('h3', { text: 'Market cap is sourced, not modeled' }), el('p', { class: 'muted', text: 'Live-token protocols are shown separately and are excluded from tokenless ranking scores.' }));
+    var farmSteps = Array.isArray(r.farm_steps) ? r.farm_steps : [];
     var farmPanel = r.token_status === 'pre-token'
       ? el('section', { class: 'farm-panel' },
-          el('div', { class: 'farm-panel-head' }, el('div', null, el('h3', { text: 'Practical activity plan' }), el('p', { class: 'muted', text: 'Category-aware research checklist · not an airdrop promise' })), el('span', { class: 'farm-count', text: (r.farm_steps || []).length + ' steps' })),
-          el('ol', { class: 'farm-steps' }, (r.farm_steps || []).map(function (step) { return el('li', null, el('span', { class: 'farm-step-text', text: step })); })),
+          el('div', { class: 'farm-panel-head' }, el('div', null, el('h3', { text: 'Practical activity plan' }), el('p', { class: 'muted', text: 'Category-aware research checklist · not an airdrop promise' })), el('span', { class: 'farm-count', text: farmSteps.length ? farmSteps.length + ' steps' : 'Build needed' })),
+          farmSteps.length
+            ? el('ol', { class: 'farm-steps' }, farmSteps.map(function (step) { return el('li', null, el('span', { class: 'farm-step-text', text: step })); }))
+            : el('p', { class: 'farm-disclaimer', text: 'This published data file predates the farming-plan update. Rebuild from the competition snapshot to generate protocol-aware steps for this dossier.' }),
           el('p', { class: 'farm-disclaimer', text: 'No verified incentive is implied by this plan. Confirm official links, eligibility, contracts, costs and exit terms before signing any transaction. The snapshot does not contain protocol-specific campaign data.' }))
       : el('section', { class: 'farm-panel' }, el('h3', { text: 'Farming guidance' }), el('p', { class: 'muted', text: 'This protocol already records a token in the snapshot. The pre-token farming plan is not applied.' }));
     var note = el('textarea', { class: 'research-note', rows: '5', placeholder: 'Private research notes for this browser…', 'aria-label': 'Research notes', text: noteMap[slug] || '' });
