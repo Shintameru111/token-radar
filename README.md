@@ -22,7 +22,7 @@ Requires Node.js 22.18 or newer. The competition evaluator supplies the sealed s
 node .\main.ts --input .\input\snapshot.json --output .\out
 ```
 
-Open `out/dashboard/index.html`. The build writes the ranked board, audit report, dossier, dashboard data, and supplied screenshots. The generator, CLI, model, audit, and original output contract remain unchanged.
+Open `out/dashboard/index.html`. The build writes the ranked board, audit report, dossier, dashboard data, and supplied screenshots. The generator remains deterministic; the ranking model, farming guidance, and local preflight checks have been extended while preserving the static output contract.
 
 ## Modules
 
