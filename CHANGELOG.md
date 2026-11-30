@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 · Product experience update · November 30, 2026
+
+- Added a keyboard-accessible command palette for navigating all modules and opening matching protocol dossiers (Ctrl/Cmd+K).
+- Added locally saved discovery filters and recent searches, with remove/apply controls.
+- Added a System theme option that follows the device preference, including live preference changes.
+- Added Help & Feedback and Changelog pages; updated the navigation to 17 functional modules.
+- Refined the ReSignal mark, active states, and loading accent around the official emerald and cyan palette.
+- Added visible product versioning and documented local-only research storage.
+- Preserved the snapshot dataset, scoring model, existing preference keys, static generator, and Pages paths.
+
 ## ReSignal brand update
 
 - Adopted the official **ReSignal by RemuStudio** product identity.
