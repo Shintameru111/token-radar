@@ -5,7 +5,7 @@
   var DATA = window.RADAR;
   var AUDIT = window.RADAR_AUDIT || null;
   var APP_VERSION = '2.4.2';
-  var BRAND_LOGO_URL = new URL('../favicon.svg', document.currentScript.src).href;
+  var BRAND_LOGO_URL = new URL('../assets/resignal-logo.jpg', document.currentScript.src).href;
   var root = document.getElementById('board');
   if (!DATA || !root) {
     if (root) { root.setAttribute('aria-busy', 'false'); root.textContent = 'ReSignal data is unavailable. Rebuild the dashboard from the sealed snapshot.'; }
@@ -163,7 +163,7 @@
   }
   function sidebar() {
     var side = el('aside', { class: 'sidebar' + (prefs.collapsed ? ' collapsed' : '') + (state.mobileNav ? ' mobile-open' : ''), 'aria-label': 'Primary navigation' });
-    side.appendChild(el('a', { href: '#/overview', class: 'brand', 'aria-label': 'ReSignal by RemuStudio — Overview', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', html: '<img src="' + BRAND_LOGO_URL + '" alt="" width="44" height="44" decoding="async">' }), el('span', { class: 'brand-copy' }, el('b', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))));
+    side.appendChild(el('a', { href: '#/overview', class: 'brand', 'aria-label': 'ReSignal by RemuStudio — Overview', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', html: '<img src="' + BRAND_LOGO_URL + '" alt="" width="64" height="43" decoding="async">' }), el('span', { class: 'brand-copy' }, el('b', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))));
     var groups = Array.from(new Set(ROUTES.map(function (r) { return r.group; })));
     groups.forEach(function (group) {
       var navGroup = el('div', { class: 'nav-group' }, el('p', { class: 'nav-label', text: group }));
