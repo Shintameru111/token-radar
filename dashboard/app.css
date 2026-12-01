@@ -467,3 +467,11 @@ html[data-theme="light"] .filter-name-dialog { color:var(--text); background:var
 .farm-step-text{font-size:12px;line-height:1.65;color:var(--text)}
 .farm-disclaimer{margin:13px 0 0;padding:10px 12px;border-left:3px solid var(--amber);background:var(--surface);color:var(--muted);font-size:11px;line-height:1.6}
 @media(max-width:640px){.farm-panel{padding:13px}.farm-panel-head{gap:8px}.farm-steps li{padding:10px}.farm-step-text{font-size:11px}}
+
+/* Sidebar navigation scrolling fix */
+.sidebar{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(112,151,151,.42) transparent}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{border-radius:99px;background:rgba(112,151,151,.38)}
+.sidebar>.brand,.sidebar>.nav-group,.sidebar>.sidebar-foot{flex-shrink:0}
+.sidebar>.sidebar-foot{position:sticky;bottom:0;background:#0d1422}
