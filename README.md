@@ -36,7 +36,7 @@ Discovery supports combined snapshot filters, named filters saved locally, recen
 
 ## Data and methodology
 
-The browser app uses the build's generated `data.js` and audit object. The source snapshot is not published. The competition's 40-protocol watchlist is fully covered. ReSignal ranks 197 eligible tokenless records from the frozen snapshot (157 beyond the watchlist) and keeps a separate 24-entry live-token view. Eligibility conservatively screens obvious bridge, liquid-staking, wrapped/staked, exchange and versioned products; the snapshot does not expose parent-protocol metadata, so this screen is not a guarantee that every record is an independent project.
+The browser app uses the build's generated `data.js` and audit object. The source snapshot is not published. The competition's 40-protocol watchlist is fully covered. ReSignal ranks 200 records from the frozen snapshot: all 40 watchlist protocols plus 160 additional eligible pre-token candidates selected by TVL before value scoring. A separate 24-entry live-token view keeps records with a token identifier out of the pre-token ranking. Eligibility conservatively screens obvious bridge, liquid-staking, wrapped/staked, exchange and versioned products; the snapshot does not expose parent-protocol metadata, so this screen is not a guarantee that every record is an independent project.
 
 For each scored protocol, the unchanged implied-value heuristic is:
 
