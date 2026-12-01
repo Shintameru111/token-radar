@@ -835,3 +835,21 @@ body[data-theme="light"] .brand-mark {
     padding-right: 16px !important;
   }
 }
+
+
+/* Match Feedback & Privacy heading edge to the GitHub Issues action */
+.page-help .help-panel:last-child > .panel-head {
+  padding-left: 17px !important;
+  padding-right: 17px !important;
+}
+.page-help .help-panel:last-child > .feedback-content {
+  padding-left: 17px !important;
+  padding-right: 17px !important;
+}
+@media (max-width: 640px) {
+  .page-help .help-panel:last-child > .panel-head,
+  .page-help .help-panel:last-child > .feedback-content {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
