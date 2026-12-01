@@ -93,7 +93,7 @@ function checkDashboardSource(directory: string): void {
     throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
   }
   if (total > 65_536) {
-    process.stderr.write(`Warning: dashboard source is ${total} bytes; dossier text is capped at 65,536 bytes, so the judge will see a truncated source.\n`);
+    throw new Error(`Dashboard source is ${total} bytes; the competition dossier shows at most 65,536 bytes. Reduce the source before building so the judge receives the complete dashboard.`);
   }
 }
 
@@ -157,6 +157,16 @@ const dossierOptions = {
   dashboard: { max_files: 400, max_bytes: 4_194_304 },
 };
 const dossier = assembleDossier(destination, dossierOptions);
+const dossierBytes = Buffer.byteLength(dossier, "utf8");
+if (dossierBytes > 1_572_864) {
+  process.stderr.write(`Dossier is ${dossierBytes} bytes; the competition limit is 1.5 MiB. Reduce screenshot payloads before submission.\\n`);
+  process.exit(1);
+}
+const dossierDocument = JSON.parse(dossier) as { text?: string };
+if (typeof dossierDocument.text !== "string" || Buffer.byteLength(dossierDocument.text, "utf8") > 65_536) {
+  process.stderr.write("Dossier source text exceeds the competition's 65,536-byte limit.\\n");
+  process.exit(1);
+}
 writeFileSync(join(destination, "dossier.json"), dossier);
 writeFileSync(join(destination, "audit.json"), `${JSON.stringify(snapshotAudit, null, 2)}\n`);
 process.stdout.write(`ReSignal wrote ${rankedRows.length} ranked rows from ${snapshot.protocols.length} protocols.\n`);
