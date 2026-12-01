@@ -4,7 +4,7 @@
 
   var DATA = window.RADAR;
   var AUDIT = window.RADAR_AUDIT || null;
-  var APP_VERSION = '2.3.0';
+  var APP_VERSION = '2.4.1';
   var root = document.getElementById('board');
   if (!DATA || !root) {
     if (root) { root.setAttribute('aria-busy', 'false'); root.textContent = 'ReSignal data is unavailable. Rebuild the dashboard from the sealed snapshot.'; }
