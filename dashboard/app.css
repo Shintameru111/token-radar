@@ -908,3 +908,16 @@ body[data-theme="light"] .brand-mark {
     padding-left: 0 !important;
   }
 }
+
+
+/* Move only the Feedback & privacy heading/copy to the GitHub button's left edge.
+   Keep the GitHub Issues button and Personal Research note exactly where they are. */
+.page-help .help-panel:last-child > .panel-head > div {
+  position: relative !important;
+  left: -36px !important;
+}
+@media (max-width: 640px) {
+  .page-help .help-panel:last-child > .panel-head > div {
+    left: -36px !important;
+  }
+}
