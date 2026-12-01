@@ -126,7 +126,7 @@ const evidenceFiles = copyFlatFiles(join(repository, "screenshots"), join(destin
 if (!dashboardFiles.includes("index.html")
   || !dashboardFiles.some((name) => name.endsWith(".css"))
   || !dashboardFiles.some((name) => name.endsWith(".js"))) {
-  process.stderr.write("The competition dashboard must include index.html, at least one .css file and at least one .js file.\\n");
+  process.stderr.write("The competition dashboard must include index.html, at least one .css file and at least one .js file.\n");
   process.exit(1);
 }
 if (evidenceFiles.length < 3 || evidenceFiles.length > 4) {
@@ -136,18 +136,18 @@ if (evidenceFiles.length < 3 || evidenceFiles.length > 4) {
 for (const filename of evidenceFiles) {
   const imagePath = join(destination, "screenshots", filename);
   if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(filename) || statSync(imagePath).size > 524_288) {
-    process.stderr.write(`Screenshot ${filename} has an unsupported name or exceeds 512 KiB.\\n`);
+    process.stderr.write(`Screenshot ${filename} has an unsupported name or exceeds 512 KiB.\n`);
     process.exit(1);
   }
   const dimensions = imageDimensions(readFileSync(imagePath));
   if (!dimensions) {
-    process.stderr.write(`Screenshot ${filename} is not a complete PNG or JPEG.\\n`);
+    process.stderr.write(`Screenshot ${filename} is not a complete PNG or JPEG.\n`);
     process.exit(1);
   }
   const longSide = Math.max(dimensions.width, dimensions.height);
   const shortSide = Math.min(dimensions.width, dimensions.height);
   if (longSide > 1440 || shortSide < 800) {
-    process.stderr.write(`Screenshot ${filename} is ${dimensions.width}×${dimensions.height}; expected long side ≤1440 and short side ≥800.\\n`);
+    process.stderr.write(`Screenshot ${filename} is ${dimensions.width}×${dimensions.height}; expected long side ≤1440 and short side ≥800.\n`);
     process.exit(1);
   }
 }
@@ -161,7 +161,7 @@ const dossierOptions = {
 const dossier = assembleDossier(destination, dossierOptions);
 const dossierBytes = Buffer.byteLength(dossier, "utf8");
 if (dossierBytes > 1_572_864) {
-  process.stderr.write(`Dossier is ${dossierBytes} bytes; the competition limit is 1.5 MiB. Reduce screenshot payloads before submission.\\n`);
+  process.stderr.write(`Dossier is ${dossierBytes} bytes; the competition limit is 1.5 MiB. Reduce screenshot payloads before submission.\n`);
   process.exit(1);
 }
 writeFileSync(join(destination, "dossier.json"), dossier);
