@@ -424,6 +424,13 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   return { board, radar };
 }
 
+/** A strict calendar-date check; Date.parse alone accepts impossible dates by normalization. */
+function isCalendarDate(value: string): boolean {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 /** The snapshot out of a file's text, refused unless it is the shape the model scores. */
 export function parseSnapshot(text: string): Snapshot {
   let raw: unknown;
@@ -434,16 +441,41 @@ export function parseSnapshot(text: string): Snapshot {
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new SnapshotError('snapshot.json is not a JSON object');
   const o = raw as Record<string, unknown>;
-  if (typeof o.as_of !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.as_of)) throw new SnapshotError('snapshot.json has no as_of date');
-  if (typeof o.source !== 'string') throw new SnapshotError('snapshot.json has no source');
+  if (typeof o.as_of !== 'string' || !isCalendarDate(o.as_of)) throw new SnapshotError('snapshot.json has no valid as_of calendar date');
+  if (typeof o.source !== 'string' || !o.source.trim()) throw new SnapshotError('snapshot.json has no source');
   if (typeof o.floor_usd !== 'number' || !Number.isSafeInteger(o.floor_usd) || o.floor_usd <= 0) throw new SnapshotError('snapshot.json has no floor_usd');
   if (!Array.isArray(o.protocols)) throw new SnapshotError('snapshot.json has no protocols array');
-  if (!Array.isArray(o.watchlist) || o.watchlist.some((s) => typeof s !== 'string')) throw new SnapshotError('snapshot.json has no watchlist of slugs');
+  if (!Array.isArray(o.watchlist) || o.watchlist.some((s) => typeof s !== 'string' || !s.trim())) {
+    throw new SnapshotError('snapshot.json has no watchlist of non-empty slugs');
+  }
+  const watchlist = o.watchlist as string[];
+  if (new Set(watchlist).size !== watchlist.length) throw new SnapshotError('snapshot.json watchlist contains duplicate slugs');
+
+  const seen = new Set<string>();
   const protocols = o.protocols.map((v, i) => {
     if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new SnapshotError(`snapshot.json's protocol ${i} is not an object`);
     const p = v as Record<string, unknown>;
-    if (typeof p.slug !== 'string' || typeof p.name !== 'string' || typeof p.tvl_usd !== 'number' || !Number.isFinite(p.tvl_usd)) {
-      throw new SnapshotError(`snapshot.json's protocol ${i} lacks a slug, a name or a TVL`);
+    if (typeof p.slug !== 'string' || !p.slug.trim() || typeof p.name !== 'string' || !p.name.trim()) {
+      throw new SnapshotError(`snapshot.json's protocol ${i} lacks a non-empty slug or name`);
+    }
+    if (seen.has(p.slug)) throw new SnapshotError(`snapshot.json contains duplicate protocol slug: ${p.slug}`);
+    seen.add(p.slug);
+    if (typeof p.tvl_usd !== 'number' || !Number.isFinite(p.tvl_usd) || p.tvl_usd < 0) {
+      throw new SnapshotError(`snapshot.json's protocol ${i} has an invalid TVL`);
+    }
+    if (p.gecko_id !== null && typeof p.gecko_id !== 'string') {
+      throw new SnapshotError(`snapshot.json's protocol ${i} must explicitly provide gecko_id as a string or null`);
+    }
+    if (p.symbol !== null && typeof p.symbol !== 'string') {
+      throw new SnapshotError(`snapshot.json's protocol ${i} must explicitly provide symbol as a string or null`);
+    }
+    if (p.mcap_usd !== null && p.mcap_usd !== undefined
+      && (typeof p.mcap_usd !== 'number' || !Number.isFinite(p.mcap_usd) || p.mcap_usd < 0)) {
+      throw new SnapshotError(`snapshot.json's protocol ${i} has an invalid market cap`);
+    }
+    if (p.listed_at !== null && p.listed_at !== undefined
+      && (typeof p.listed_at !== 'string' || !isCalendarDate(p.listed_at))) {
+      throw new SnapshotError(`snapshot.json's protocol ${i} has an invalid listed_at date`);
     }
     return {
       slug: p.slug,
@@ -454,16 +486,23 @@ export function parseSnapshot(text: string): Snapshot {
       change_7d: typeof p.change_7d === 'number' && Number.isFinite(p.change_7d) ? p.change_7d : null,
       mcap_usd: typeof p.mcap_usd === 'number' && Number.isFinite(p.mcap_usd) ? p.mcap_usd : null,
       listed_at: typeof p.listed_at === 'string' ? p.listed_at : null,
-      gecko_id: typeof p.gecko_id === 'string' ? p.gecko_id : null,
-      symbol: typeof p.symbol === 'string' ? p.symbol : null,
+      gecko_id: p.gecko_id as string | null,
+      symbol: p.symbol as string | null,
     };
   });
+
+  const knownSlugs = new Set(protocols.map((protocol) => protocol.slug));
+  const missingWatchlist = watchlist.filter((slug) => !knownSlugs.has(slug));
+  if (missingWatchlist.length) {
+    throw new SnapshotError(`snapshot.json watchlist references unknown protocol slugs: ${missingWatchlist.slice(0, 5).join(', ')}`);
+  }
+
   return {
     as_of: o.as_of,
     source: o.source,
     floor_usd: o.floor_usd,
     protocols,
-    watchlist: o.watchlist as string[],
+    watchlist,
   };
 }
 
