@@ -361,7 +361,7 @@ export function farmSteps(p: SnapshotProtocol, _age: number | null): FarmStep[] 
     {
       text: `Log dates, transaction hashes, assets, fees and any points shown by ${p.name}; review withdrawal or unbonding terms, then revoke unused approvals and exit when the risk or cost no longer makes sense.`,
       cost: 'Usually no cost to record; exit and approval-revocation transactions may incur gas',
-      time: '5 minutes to log; allow the protocol's stated exit period',
+      time: "5 minutes to log; allow the protocol's stated exit period",
     },
   ];
 }
