@@ -52,22 +52,49 @@ function imageDimensions(bytes: Buffer): { width: number; height: number } | nul
 }
 
 function checkDashboardSource(directory: string): void {
-  const files = readdirSync(directory).filter((name) => !name.startsWith(".")).sort();
-  let total = 0;
-  for (const name of files) {
-    if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) throw new Error(`Dashboard file has an unsupported name: ${name}`);
-    const path = join(directory, name);
-    if (!statSync(path).isFile()) throw new Error(`Dashboard entry is not a regular file: ${name}`);
-    const source = readFileSync(path, "utf8");
-    total += Buffer.byteLength(source, "utf8");
-    const lower = name.toLowerCase();
-    const remoteAttribute = lower.endsWith(".html") && /=\s*["']?\s*https?:\/\//i.test(source);
-    const remoteCss = lower.endsWith(".css") && /https?:\/\//i.test(source);
-    const remoteImport = /\b(?:import\s*(?:\(|[^;]*?\bfrom\s*)|export\s+[^;]*?\bfrom\s*|require\s*\()\s*["']https?:\/\//i.test(source);
-    if (remoteAttribute || remoteCss || (lower.endsWith(".js") && remoteImport)) throw new Error(`Dashboard source references a remote network address: ${name}`);
+  const files: string[] = [];
+  function collect(folder: string, relative = ""): void {
+    for (const name of readdirSync(folder).sort()) {
+      const path = join(folder, name);
+      const rel = relative ? join(relative, name) : name;
+      const stat = statSync(path);
+      if (stat.isDirectory()) {
+        if (name.startsWith(".")) throw new Error(`Dashboard directory starts with a dot: ${rel}`);
+        collect(path, rel);
+      } else if (stat.isFile()) {
+        if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) {
+          throw new Error(`Dashboard file has an unsupported name: ${rel}`);
+        }
+        files.push(rel);
+      } else {
+        throw new Error(`Dashboard entry is not a regular file: ${rel}`);
+      }
+    }
   }
-  if (files.length > 400 || total > 4_194_304) throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
-  if (total > 65_536) process.stderr.write(`Warning: dashboard source is ${total} bytes; dossier text is capped at 65,536 bytes, so the judge will see a truncated source.\\n`);
+  collect(directory);
+  let total = 0;
+  for (const relative of files) {
+    const source = readFileSync(join(directory, relative), "utf8");
+    total += Buffer.byteLength(source, "utf8");
+    const lower = relative.toLowerCase();
+    const isHtml = lower.endsWith(".html");
+    const isCss = lower.endsWith(".css");
+    const isScript = lower.endsWith(".js") || lower.endsWith(".mjs");
+    const remoteAttribute = isHtml && /=\\s*(?:"https?:\\/\\/[^"]*"|'https?:\\/\\/[^']*'|https?:\\/\\/[^\\s>]+)/i.test(source);
+    const remoteCss = isCss && /https?:\\/\\//i.test(source);
+    const remoteImport = /\\b(?:import\\s*(?:\\(|[^;]*?\\bfrom\\s*)|export\\s+[^;]*?\\bfrom\\s*|require\\s*\\()\\s*["']https?:\\/\\//i;
+    const inlineStyle = isHtml && Array.from(source.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)).some((match) => /https?:\\/\\//i.test(match[1] ?? ""));
+    const inlineImport = isHtml && Array.from(source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)).some((match) => remoteImport.test(match[1] ?? ""));
+    if (remoteAttribute || remoteCss || (isScript && remoteImport.test(source)) || inlineStyle || inlineImport) {
+      throw new Error(`Dashboard source references a remote network address: ${relative}`);
+    }
+  }
+  if (files.length > 400 || total > 4_194_304) {
+    throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
+  }
+  if (total > 65_536) {
+    process.stderr.write(`Warning: dashboard source is ${total} bytes; dossier text is capped at 65,536 bytes, so the judge will see a truncated source.\\n`);
+  }
 }
 
 
