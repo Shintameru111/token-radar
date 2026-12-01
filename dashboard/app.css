@@ -817,3 +817,21 @@ body[data-theme="light"] .brand-mark {
   background: linear-gradient(145deg,rgba(0,170,137,.10),rgba(44,148,202,.08));
   box-shadow: 0 0 0 3px rgba(0,132,111,.035),0 4px 14px rgba(24,46,61,.08);
 }
+
+
+/* Align Feedback & Privacy content with its panel heading */
+.page-help .feedback-content {
+  box-sizing: border-box;
+  padding-left: 36px !important;
+  padding-right: 22px !important;
+}
+.page-help .feedback-actions,
+.page-help .privacy-note {
+  margin-left: 0 !important;
+}
+@media (max-width: 640px) {
+  .page-help .feedback-content {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
