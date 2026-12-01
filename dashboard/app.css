@@ -772,3 +772,27 @@ html, body, button, input, select, textarea {
   .page-changelog .help-panel > .button { margin: 0 16px 17px; }
   .page-dossiers .table-panel .panel-head { padding: 16px; }
 }
+
+
+/* Ranking scope control alignment */
+.inline-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 19px 16px;
+}
+.inline-controls select {
+  box-sizing: border-box;
+  min-width: 164px;
+  height: 42px;
+  padding: 0 13px;
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+@media (max-width: 640px) {
+  .inline-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .inline-controls select { width: 100%; min-width: 0; }
+}
