@@ -20,6 +20,6 @@ jobs:
         with:
           node-version: 22.18.0
       - name: Run snapshot model tests
-        run: node --experimental-strip-types --test tests/model.test.mjs
+        run: node --experimental-strip-types --experimental-default-type=module --test tests/model.test.mjs
       - name: Check dashboard JavaScript syntax
         run: node --check dashboard/app.js
