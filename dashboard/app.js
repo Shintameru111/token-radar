@@ -162,7 +162,7 @@
   }
   function sidebar() {
     var side = el('aside', { class: 'sidebar' + (prefs.collapsed ? ' collapsed' : '') + (state.mobileNav ? ' mobile-open' : ''), 'aria-label': 'Primary navigation' });
-    side.appendChild(el('a', { href: '#/overview', class: 'brand', 'aria-label': 'ReSignal by RemuStudio — Overview', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', html: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29V11h11a7 7 0 0 1 2.7 13.5L30 31h-7l-6-6h-2v6zM15 16v4h5a2 2 0 1 0 0-4z"/><path class="brand-signal" d="M28 12q5 8 0 16"/></svg>' }), el('span', { class: 'brand-copy' }, el('b', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))));
+    side.appendChild(el('a', { href: '#/overview', class: 'brand', 'aria-label': 'ReSignal by RemuStudio — Overview', onclick: function (e) { e.preventDefault(); navigate('overview'); } }, el('span', { class: 'brand-mark', html: '<img src="../favicon.svg" alt="" width="34" height="34" decoding="async">' }), el('span', { class: 'brand-copy' }, el('b', { text: 'ReSignal' }), el('small', { text: 'by RemuStudio' }))));
     var groups = Array.from(new Set(ROUTES.map(function (r) { return r.group; })));
     groups.forEach(function (group) {
       var navGroup = el('div', { class: 'nav-group' }, el('p', { class: 'nav-label', text: group }));
@@ -401,7 +401,7 @@
   }
   function dossiersPage() {
     var rows=allRows.filter(function(r){return matches(r,{ignoreFilters:true});});
-    return el('div',{class:'page'},pageHeading('PROTOCOL RESEARCH','Protocol dossiers','Browse snapshot profiles. The dataset does not include descriptions or per-protocol source URLs; open a dossier for its available metrics, score breakdown, and local notes.',button('Clear search',function(){state.q='';render();},'button button-quiet')),panel('Dossier directory',number.format(rows.length)+' available profiles · source fields are shown as provided.',table(rows,{favorites:true}), 'table-panel'));
+    return el('div',{class:'page page-dossiers'},pageHeading('PROTOCOL RESEARCH','Protocol dossiers','Browse snapshot profiles. The dataset does not include descriptions or per-protocol source URLs; open a dossier for its available metrics, score breakdown, and local notes.',button('Clear search',function(){state.q='';render();},'button button-quiet')),panel('Dossier directory',number.format(rows.length)+' available profiles · source fields are shown as provided.',table(rows,{favorites:true}), 'table-panel'));
   }
   function rankings() {
     var modeOptions = [['overall', 'Overall'], ['watchlist', 'Competition watchlist'], ['tvl', 'Highest TVL'], ['growth', '7 day growth'], ['ecosystem', 'Ecosystem']];
