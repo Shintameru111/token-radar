@@ -123,8 +123,10 @@ writeFileSync(join(destination, "data.js"), `${makeClientData(dashboardData)}\nw
 
 const dashboardFiles = copyFlatFiles(join(repository, "dashboard"), join(destination, "dashboard"));
 const evidenceFiles = copyFlatFiles(join(repository, "screenshots"), join(destination, "screenshots"));
-if (dashboardFiles.length < 3) {
-  process.stderr.write("The static dashboard needs its HTML, styles and client script.\n");
+if (!dashboardFiles.includes("index.html")
+  || !dashboardFiles.some((name) => name.endsWith(".css"))
+  || !dashboardFiles.some((name) => name.endsWith(".js"))) {
+  process.stderr.write("The competition dashboard must include index.html, at least one .css file and at least one .js file.\\n");
   process.exit(1);
 }
 if (evidenceFiles.length < 3 || evidenceFiles.length > 4) {
