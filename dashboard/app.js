@@ -423,7 +423,9 @@
     Array.from(new Set(boardRows.reduce(function (a, r) { return a.concat(r.chains); }, []))).sort().forEach(function (c) { chain.appendChild(el('option', { value: c, text: c, selected: state.ecosystem === c ? 'selected' : null })); });
     var topN = el('select', { 'aria-label': 'Ranking size', onchange: function () { state.ranking = topN.value; render(); } });
     [['10', 'Top 10'], ['25', 'Top 25'], ['50', 'Top 50'], ['all', 'All 200']].forEach(function (o) { topN.appendChild(el('option', { value: o[0], text: o[1], selected: state.ranking === o[0] ? 'selected' : null })); });
-    size.append(mode, state.rankMode === 'ecosystem' ? chain : null, topN);
+    size.appendChild(mode);
+    if (state.rankMode === 'ecosystem') size.appendChild(chain);
+    size.appendChild(topN);
     var shown = list.slice(0, limit);
     return el('div', { class: 'page' }, pageHeading('RANKING ENGINE · ' + DATA.model_version, 'Opportunity rankings', 'Rankings follow the published implied-value model unless a view explicitly sorts a snapshot metric.'), panel('Ranking scope', 'Watchlist rankings retain the model rank numbers so the original ranking remains visible.', size, 'table-panel'), panel('Ranked protocols', number.format(shown.length) + ' of ' + number.format(list.length) + ' entries · score is not a forecast.', table(shown, { select: true, favorites: true }), 'table-panel'));
   }
