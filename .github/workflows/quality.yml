@@ -23,3 +23,5 @@ jobs:
         run: node --experimental-strip-types --experimental-default-type=module --test tests/model.test.mjs
       - name: Check dashboard JavaScript syntax
         run: node --check dashboard/app.js
+      - name: Run full generator smoke test
+        run: node --experimental-strip-types --experimental-default-type=module --test tests/build.test.mjs
