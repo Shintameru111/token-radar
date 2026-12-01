@@ -796,3 +796,24 @@ html, body, button, input, select, textarea {
   .inline-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
   .inline-controls select { width: 100%; min-width: 0; }
 }
+
+
+/* ReSignal brand mark visibility and sizing */
+.brand-mark {
+  display: grid; width: 46px; height: 46px; min-width: 46px; flex: 0 0 46px;
+  place-items: center; overflow: visible; padding: 0;
+  border: 1px solid rgba(32,201,151,.58); border-radius: 12px;
+  background: linear-gradient(145deg,rgba(32,201,151,.14),rgba(85,184,232,.10));
+  box-shadow: 0 0 0 3px rgba(32,201,151,.045),0 5px 18px rgba(0,0,0,.18);
+}
+.brand-mark img {
+  display: block; width: 42px; height: 42px; max-width: none;
+  object-fit: contain; opacity: 1; visibility: visible;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.25));
+}
+.sidebar.collapsed .brand-mark { margin-inline: auto; }
+body[data-theme="light"] .brand-mark {
+  border-color: rgba(0,132,111,.38);
+  background: linear-gradient(145deg,rgba(0,170,137,.10),rgba(44,148,202,.08));
+  box-shadow: 0 0 0 3px rgba(0,132,111,.035),0 4px 14px rgba(24,46,61,.08);
+}
