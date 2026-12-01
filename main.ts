@@ -80,11 +80,11 @@ function checkDashboardSource(directory: string): void {
     const isHtml = lower.endsWith(".html");
     const isCss = lower.endsWith(".css");
     const isScript = lower.endsWith(".js") || lower.endsWith(".mjs");
-    const remoteAttribute = isHtml && /=\\s*(?:"https?:\\/\\/[^"]*"|'https?:\\/\\/[^']*'|https?:\\/\\/[^\\s>]+)/i.test(source);
-    const remoteCss = isCss && /https?:\\/\\//i.test(source);
-    const remoteImport = /\\b(?:import\\s*(?:\\(|[^;]*?\\bfrom\\s*)|export\\s+[^;]*?\\bfrom\\s*|require\\s*\\()\\s*["']https?:\\/\\//i;
-    const inlineStyle = isHtml && Array.from(source.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)).some((match) => /https?:\\/\\//i.test(match[1] ?? ""));
-    const inlineImport = isHtml && Array.from(source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)).some((match) => remoteImport.test(match[1] ?? ""));
+    const remoteAttribute = isHtml && /=\s*(?:"https?:\/\/[^"]*"|'https?:\/\/[^']*'|https?:\/\/[^\s>]+)/i.test(source);
+    const remoteCss = isCss && /https?:\/\//i.test(source);
+    const remoteImport = /\b(?:import\s*(?:\(|[^;]*?\bfrom\s*)|export\s+[^;]*?\bfrom\s*|require\s*\()\s*["']https?:\/\//i;
+    const inlineStyle = isHtml && Array.from(source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).some((match) => /https?:\/\//i.test(match[1] ?? ""));
+    const inlineImport = isHtml && Array.from(source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).some((match) => remoteImport.test(match[1] ?? ""));
     if (remoteAttribute || remoteCss || (isScript && remoteImport.test(source)) || inlineStyle || inlineImport) {
       throw new Error(`Dashboard source references a remote network address: ${relative}`);
     }
@@ -93,7 +93,7 @@ function checkDashboardSource(directory: string): void {
     throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
   }
   if (total > 65_536) {
-    process.stderr.write(`Warning: dashboard source is ${total} bytes; dossier text is capped at 65,536 bytes, so the judge will see a truncated source.\\n`);
+    process.stderr.write(`Warning: dashboard source is ${total} bytes; dossier text is capped at 65,536 bytes, so the judge will see a truncated source.\n`);
   }
 }
 
