@@ -885,3 +885,26 @@ body[data-theme="light"] .brand-mark {
   width: 44px !important;
   height: 30px !important;
 }
+
+
+/* Final edge alignment: Feedback heading starts exactly where the GitHub Issues button starts */
+.page-help .help-panel:last-child > .panel-head {
+  padding-left: 0 !important;
+}
+.page-help .help-panel:last-child > .panel-head > div {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+.page-help .help-panel:last-child > .feedback-content {
+  padding-left: 0 !important;
+}
+.page-help .help-panel:last-child > .feedback-content > .feedback-actions {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+@media (max-width: 640px) {
+  .page-help .help-panel:last-child > .panel-head,
+  .page-help .help-panel:last-child > .feedback-content {
+    padding-left: 0 !important;
+  }
+}
