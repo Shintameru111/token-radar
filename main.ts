@@ -93,7 +93,7 @@ function checkDashboardSource(directory: string): void {
     throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
   }
   if (total > 65_536) {
-    process.stderr.write(`Warning: dashboard source is ${total} bytes; the judge's dossier text is capped at 65,536 bytes, so some source will be omitted. Keep the dashboard source below that limit for a complete review.\\n`);
+    process.stderr.write(`Warning: dashboard source is ${total} bytes; the judge's dossier text is capped at 65,536 bytes, so some source will be omitted. Keep the dashboard source below that limit for a complete review.\n`);
   }
 }
 
