@@ -475,3 +475,45 @@ html[data-theme="light"] .filter-name-dialog { color:var(--text); background:var
 .sidebar::-webkit-scrollbar-thumb{border-radius:99px;background:rgba(112,151,151,.38)}
 .sidebar>.brand,.sidebar>.nav-group,.sidebar>.sidebar-foot{flex-shrink:0}
 .sidebar>.sidebar-foot{position:sticky;bottom:0;background:#0d1422}
+
+/* ReSignal layout refinement — workspace, editorial pages and navigation */
+.page-workspace{gap:20px}
+.workspace-search-panel .panel-head{padding:19px 22px 10px}
+.workspace-search-field{padding:0 22px 20px}
+.workspace-search-field .workspace-search{display:block;width:100%;min-width:0;height:44px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:8px;outline:none;color:var(--text);background:var(--surface-2);font:inherit;font-size:12px;box-sizing:border-box;transition:border-color .16s,box-shadow .16s}
+.workspace-search-field .workspace-search::placeholder{color:var(--subtle)}
+.workspace-search-field .workspace-search:focus{border-color:var(--brand-cyan);box-shadow:0 0 0 3px rgba(85,184,232,.12)}
+.page-workspace .empty-panel{min-height:176px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:28px;text-align:center}
+.page-workspace .empty-panel p{max-width:620px;margin:0;line-height:1.65}
+.page-workspace .workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.workspace-note{min-width:0;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.workspace-note-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.workspace-note-copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.page-editorial{width:100%;max-width:1120px;gap:20px}
+.page-editorial .page-heading{align-items:flex-end;padding-bottom:8px}
+.page-editorial .page-description{max-width:760px}
+.page-editorial>.panel{width:100%;border-radius:12px}
+.page-editorial .panel-head{padding:20px 24px 12px}
+.page-editorial .panel-head h2{font-size:15px}
+.page-editorial .panel-head .muted{max-width:850px;font-size:11px;line-height:1.65}
+.page-editorial .help-list{gap:10px;padding:2px 28px 22px 44px;font-size:12px;line-height:1.75}
+.page-editorial .help-panel>.button,.page-editorial .help-panel>div{margin:0 24px 22px}
+.page-editorial .help-panel>div .muted{max-width:760px}
+.page-changelog .help-list{padding-top:3px}
+.page-changelog .help-panel+.help-panel{margin-top:0}
+.page-help .help-panel+.help-panel{margin-top:0}
+.sidebar>.sidebar-foot{position:static;bottom:auto;flex-shrink:0;margin-top:8px;background:transparent}
+.sidebar{scroll-padding-block:16px}
+@media(max-width:900px){
+ .page-editorial{max-width:none}
+ .page-workspace .workspace-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .workspace-search-panel .panel-head{padding:16px 15px 9px}
+ .workspace-search-field{padding:0 15px 15px}
+ .page-workspace .empty-panel{min-height:150px;padding:22px 16px}
+ .page-editorial{gap:14px}
+ .page-editorial .panel-head{padding:16px 17px 10px}
+ .page-editorial .help-list{padding:2px 18px 18px 34px;gap:9px}
+ .page-editorial .help-panel>.button,.page-editorial .help-panel>div{margin:0 17px 18px}
+}
