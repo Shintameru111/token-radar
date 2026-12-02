@@ -837,22 +837,7 @@ body[data-theme="light"] .brand-mark {
 }
 
 
-/* Match Feedback & Privacy heading edge to the GitHub Issues action */
-.page-help .help-panel:last-child > .panel-head {
-  padding-left: 17px !important;
-  padding-right: 17px !important;
-}
-.page-help .help-panel:last-child > .feedback-content {
-  padding-left: 17px !important;
-  padding-right: 17px !important;
-}
-@media (max-width: 640px) {
-  .page-help .help-panel:last-child > .panel-head,
-  .page-help .help-panel:last-child > .feedback-content {
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
-}
+
 
 
 /* Use the exact user-supplied ReSignal artwork in the sidebar */
@@ -887,37 +872,14 @@ body[data-theme="light"] .brand-mark {
 }
 
 
-/* Final edge alignment: Feedback heading starts exactly where the GitHub Issues button starts */
+
+
+
+
+
+
+/* Align Feedback & privacy heading/copy with the button while preserving
+   the button and privacy note's original horizontal inset. */
 .page-help .help-panel:last-child > .panel-head {
-  padding-left: 0 !important;
-}
-.page-help .help-panel:last-child > .panel-head > div {
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-}
-.page-help .help-panel:last-child > .feedback-content {
-  padding-left: 0 !important;
-}
-.page-help .help-panel:last-child > .feedback-content > .feedback-actions {
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-}
-@media (max-width: 640px) {
-  .page-help .help-panel:last-child > .panel-head,
-  .page-help .help-panel:last-child > .feedback-content {
-    padding-left: 0 !important;
-  }
-}
-
-
-/* Move only the Feedback & privacy heading/copy to the GitHub button's left edge.
-   Keep the GitHub Issues button and Personal Research note exactly where they are. */
-.page-help .help-panel:last-child > .panel-head > div {
-  position: relative !important;
-  left: -36px !important;
-}
-@media (max-width: 640px) {
-  .page-help .help-panel:last-child > .panel-head > div {
-    left: -36px !important;
-  }
+  padding-left: 24px !important;
 }
