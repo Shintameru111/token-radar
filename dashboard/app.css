@@ -878,8 +878,13 @@ body[data-theme="light"] .brand-mark {
 
 
 
-/* Align Feedback & privacy heading/copy with the button while preserving
-   the button and privacy note's original horizontal inset. */
+/* Feedback & Privacy: align heading/copy with the existing action inset.
+   The button and privacy note retain their own original position. */
 .page-help .help-panel:last-child > .panel-head {
-  padding-left: 24px !important;
+  padding-left: 36px !important;
+}
+@media (max-width: 640px) {
+  .page-help .help-panel:last-child > .panel-head {
+    padding-left: 16px !important;
+  }
 }
