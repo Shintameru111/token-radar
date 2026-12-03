@@ -454,7 +454,6 @@ html[data-theme="light"] .command-option:hover,html[data-theme="light"] .command
 html[data-theme="light"] .filter-name-dialog { color:var(--text); background:var(--surface); }
 @media(max-width:760px){.palette-trigger{width:34px;padding:0;font-size:0}.palette-trigger::after{content:'⌘';font-size:15px}.filter-saved-actions{gap:5px}}
 
-
 /* Protocol-aware activity plans */
 .farm-panel{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
 .farm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
@@ -538,7 +537,6 @@ html[data-theme="light"] .filter-name-dialog { color:var(--text); background:var
  .recent-saved-panel .recent-empty{min-height:136px;margin:0 12px 12px;padding:20px 14px}
  .recent-saved-panel .recent-saved-list{padding:0 12px 12px}
 }
-
 
 /* ReSignal design system pass — consistent type scale and editorial/settings rhythm */
 :root {
@@ -683,7 +681,6 @@ body[data-theme="light"] .page-editorial .panel-head h2 { color: #172334; }
   .settings-panel > .info-banner { margin: 0 17px 18px; }
 }
 
-
 /* ReSignal visual consistency pass — 2026-12-02 */
 :root {
   font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -773,7 +770,6 @@ html, body, button, input, select, textarea {
   .page-dossiers .table-panel .panel-head { padding: 16px; }
 }
 
-
 /* Ranking scope control alignment */
 .inline-controls {
   display: flex;
@@ -797,7 +793,6 @@ html, body, button, input, select, textarea {
   .inline-controls select { width: 100%; min-width: 0; }
 }
 
-
 /* ReSignal brand mark visibility and sizing */
 .brand-mark {
   display: grid; width: 46px; height: 46px; min-width: 46px; flex: 0 0 46px;
@@ -818,7 +813,6 @@ body[data-theme="light"] .brand-mark {
   box-shadow: 0 0 0 3px rgba(0,132,111,.035),0 4px 14px rgba(24,46,61,.08);
 }
 
-
 /* Align Feedback & Privacy content with its panel heading */
 .page-help .feedback-content {
   box-sizing: border-box;
@@ -835,10 +829,6 @@ body[data-theme="light"] .brand-mark {
     padding-right: 16px !important;
   }
 }
-
-
-
-
 
 /* Use the exact user-supplied ReSignal artwork in the sidebar */
 .brand-mark {
@@ -870,13 +860,6 @@ body[data-theme="light"] .brand-mark {
   width: 44px !important;
   height: 30px !important;
 }
-
-
-
-
-
-
-
 
 /* Feedback & Privacy: align heading/copy with the existing action inset.
    The button and privacy note retain their own original position. */
