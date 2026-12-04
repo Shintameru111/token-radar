@@ -871,3 +871,27 @@ body[data-theme="light"] .brand-mark {
     padding-left: 16px !important;
   }
 }
+
+
+/* Official ReSignal logo: use the supplied neon mark consistently. */
+.brand-mark {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.brand-mark img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.about-brand .brand-mark {
+  width: 48px;
+  height: 48px;
+  flex-basis: 48px;
+}
+.about-brand .brand-mark img {
+  width: 48px;
+  height: 48px;
+}
