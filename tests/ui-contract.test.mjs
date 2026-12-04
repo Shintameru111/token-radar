@@ -15,12 +15,12 @@ test("both entry points use the same displayed app and asset version", () => {
     const jsVersion = html.match(/src="(?:dashboard\/)?app\.js\?v=([^"]+)"/)?.[1];
     assert.equal(cssVersion, version, `${path} CSS cache version`);
     assert.equal(jsVersion, version, `${path} JS cache version`);
-    assert.match(html, /resignal-logo\.jpg\?v=/, `${path} must use the official ReSignal favicon`);
+    assert.match(html, /resignal-logo\\.png\?v=/, `${path} must use the official ReSignal favicon`);
   }
 });
 
 test("sidebar uses the supplied ReSignal logo asset", () => {
-  assert.match(app, /new URL\('\.\.\/assets\/resignal-logo\.jpg'/);
+  assert.match(app, /new URL\('\.\.\/assets\/resignal-logo\\.png'/);
 });
 
 test("Feedback & Privacy heading aligns with the unchanged action inset on desktop and mobile", () => {
