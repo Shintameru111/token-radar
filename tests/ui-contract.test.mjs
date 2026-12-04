@@ -11,20 +11,19 @@ test("both entry points use the same displayed app and asset version", () => {
   assert.ok(version, "dashboard must declare APP_VERSION");
   for (const path of ["../index.html", "../dashboard/index.html"]) {
     const html = read(path);
-    const cssVersion = html.match(/href="(?:dashboard\\/)?app\\.css\\?v=([^"]+)"/)?.[1];
-    const jsVersion = html.match(/src="(?:dashboard\\/)?app\\.js\\?v=([^"]+)"/)?.[1];
-    assert.equal(cssVersion, version, `${path} CSS cache version`);
-    assert.equal(jsVersion, version, `${path} JS cache version`);
+    assert.ok(html.includes("app.css?v=" + version), `${path} CSS cache version`);
+    assert.ok(html.includes("app.js?v=" + version), `${path} JS cache version`);
     assert.ok(html.includes("resignal-logo.png?v="), `${path} must use the official ReSignal favicon`);
   }
 });
 
-test("sidebar uses the supplied ReSignal logo asset", () => {
+test("sidebar and About page use the supplied ReSignal logo asset", () => {
   assert.ok(app.includes("new URL('../assets/resignal-logo.png'"));
+  assert.ok(app.includes("alt=\"ReSignal by RemuStudio\""));
 });
 
 test("Feedback & Privacy heading aligns with the unchanged action inset on desktop and mobile", () => {
-  assert.match(css, /\\.page-help \\.help-panel:last-child > \\.panel-head\\s*\\{\\s*padding-left:\\s*36px !important;/);
-  assert.match(css, /\\.page-help \\.feedback-content\\s*\\{[^}]*padding-left:\\s*36px !important;/s);
-  assert.match(css, /@media \\(max-width: 640px\\)\\s*\\{\\s*\\.page-help \\.help-panel:last-child > \\.panel-head\\s*\\{\\s*padding-left:\\s*16px !important;/);
+  assert.match(css, /\.page-help \.help-panel:last-child > \.panel-head\s*\{\s*padding-left:\s*36px !important;/);
+  assert.match(css, /\.page-help \.feedback-content\s*\{[^}]*padding-left:\s*36px !important;/s);
+  assert.match(css, /@media \(max-width: 640px\)\s*\{\s*\.page-help \.help-panel:last-child > \.panel-head\s*\{\s*padding-left:\s*16px !important;/);
 });
