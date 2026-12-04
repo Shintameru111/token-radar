@@ -816,7 +816,7 @@ body[data-theme="light"] .brand-mark {
 /* Align Feedback & Privacy content with its panel heading */
 .page-help .feedback-content {
   box-sizing: border-box;
-  padding-left: 36px !important;
+  padding-left: 26px !important;
   padding-right: 22px !important;
 }
 .page-help .feedback-actions,
@@ -894,4 +894,14 @@ body[data-theme="light"] .brand-mark {
 .about-brand .brand-mark img {
   width: 48px;
   height: 48px;
+}
+
+
+/* Feedback panel: align title and description to the existing GitHub button edge. */
+.page-help .help-panel:last-child > .panel-head { padding-left: 26px !important; }
+.page-help .help-panel:last-child .feedback-content { padding-left: 26px !important; }
+.page-help .help-panel:last-child .feedback-actions { margin-left: 0 !important; }
+@media (max-width: 640px) {
+  .page-help .help-panel:last-child > .panel-head { padding-left: 16px !important; }
+  .page-help .help-panel:last-child .feedback-content { padding-left: 16px !important; }
 }
