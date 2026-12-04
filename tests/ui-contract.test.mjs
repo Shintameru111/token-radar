@@ -23,7 +23,7 @@ test("sidebar and About page use the supplied ReSignal logo asset", () => {
 });
 
 test("Feedback & Privacy heading aligns with the unchanged action inset on desktop and mobile", () => {
-  assert.match(css, /\.page-help \.help-panel:last-child > \.panel-head\s*\{\s*padding-left:\s*36px !important;/);
-  assert.match(css, /\.page-help \.feedback-content\s*\{[^}]*padding-left:\s*36px !important;/s);
+  assert.match(css, /\.page-help \.help-panel:last-child > \.panel-head\s*\{\s*padding-left:\s*26px !important;/);
+  assert.match(css, /\.page-help \.feedback-content\s*\{[^}]*padding-left:\s*26px !important;/s);
   assert.match(css, /@media \(max-width: 640px\)\s*\{\s*\.page-help \.help-panel:last-child > \.panel-head\s*\{\s*padding-left:\s*16px !important;/);
 });
