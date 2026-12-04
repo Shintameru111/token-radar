@@ -13,12 +13,12 @@ test("both entry points use the same displayed app and asset version", () => {
     const html = read(path);
     assert.ok(html.includes("app.css?v=" + version), `${path} CSS cache version`);
     assert.ok(html.includes("app.js?v=" + version), `${path} JS cache version`);
-    assert.ok(html.includes("resignal-logo.png?v="), `${path} must use the official ReSignal favicon`);
+    assert.ok(html.includes("resignal-logo.webp?v="), `${path} must use the official ReSignal favicon`);
   }
 });
 
 test("sidebar and About page use the supplied ReSignal logo asset", () => {
-  assert.ok(app.includes("new URL('../assets/resignal-logo.png'"));
+  assert.ok(app.includes("new URL('../assets/resignal-logo.webp'"));
   assert.ok(app.includes("alt=\"ReSignal by RemuStudio\""));
 });
 
