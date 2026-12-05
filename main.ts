@@ -1,5 +1,5 @@
 // Deterministic entry point for the ReSignal snapshot competition build.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { boardIssue as validateBoard, buildRadar as rankProtocols, dataScript as makeClientData, parseSnapshot as readSnapshot } from "./lib/model.ts";
@@ -57,6 +57,8 @@ function checkDashboardSource(directory: string): void {
     for (const name of readdirSync(folder).sort()) {
       const path = join(folder, name);
       const rel = relative ? join(relative, name) : name;
+      const entry = lstatSync(path);
+      if (entry.isSymbolicLink()) throw new Error(`Dashboard entry must not be a symbolic link: ${rel}`);
       const stat = statSync(path);
       if (stat.isDirectory()) {
         if (name.startsWith(".")) throw new Error(`Dashboard directory starts with a dot: ${rel}`);
@@ -74,8 +76,9 @@ function checkDashboardSource(directory: string): void {
   collect(directory);
   let total = 0;
   for (const relative of files) {
-    const source = readFileSync(join(directory, relative), "utf8");
-    total += Buffer.byteLength(source, "utf8");
+    const bytes = readFileSync(join(directory, relative));
+    total += bytes.byteLength;
+    const source = bytes.toString("utf8");
     const lower = relative.toLowerCase();
     const isHtml = lower.endsWith(".html");
     const isCss = lower.endsWith(".css");
@@ -85,7 +88,11 @@ function checkDashboardSource(directory: string): void {
     const remoteImport = /\b(?:import\s*(?:\(|[^;]*?\bfrom\s*)|export\s+[^;]*?\bfrom\s*|require\s*\()\s*["']https?:\/\//i;
     const inlineStyle = isHtml && Array.from(source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).some((match) => /https?:\/\//i.test(match[1] ?? ""));
     const inlineImport = isHtml && Array.from(source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).some((match) => remoteImport.test(match[1] ?? ""));
-    if (remoteAttribute || remoteCss || (isScript && remoteImport.test(source)) || inlineStyle || inlineImport) {
+    const remoteRequest = isScript && (
+      /\b(?:fetch|sendBeacon|WebSocket|EventSource)\s*\([^)]{0,512}https?:\/\//i.test(source)
+      || /\bXMLHttpRequest\b[\s\S]{0,512}?\.\s*open\s*\([^)]*https?:\/\//i.test(source)
+    );
+    if (remoteAttribute || remoteCss || (isScript && remoteImport.test(source)) || remoteRequest || inlineStyle || inlineImport) {
       throw new Error(`Dashboard source references a remote network address: ${relative}`);
     }
   }
@@ -93,7 +100,7 @@ function checkDashboardSource(directory: string): void {
     throw new Error(`Dashboard exceeds competition limits: ${files.length} files, ${total} bytes`);
   }
   if (total > 65_536) {
-    process.stderr.write(`Warning: dashboard source is ${total} bytes; the judge's dossier text is capped at 65,536 bytes, so some source will be omitted. Keep the dashboard source below that limit for a complete review.\n`);
+    process.stderr.write(`Note: dashboard assets total ${total} bytes. The dossier's readable source excerpt is capped at 65,536 bytes; the full dashboard files are still copied intact into dashboard/. This affects how much source appears in the dossier text, not the deployed dashboard payload.\n`);
   }
 }
 
