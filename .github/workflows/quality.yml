@@ -1,0 +1,29 @@
+name: ReSignal quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  model-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - name: Run snapshot model tests
+        run: node --experimental-strip-types --experimental-default-type=module --test tests/model.test.mjs
+      - name: Check dashboard JavaScript syntax
+        run: node --check dashboard/app.js
+      - name: Check UI asset and layout contracts
+        run: node --test tests/ui-contract.test.mjs
+      - name: Run full generator smoke test
+        run: node --experimental-strip-types --experimental-default-type=module --test tests/build.test.mjs
