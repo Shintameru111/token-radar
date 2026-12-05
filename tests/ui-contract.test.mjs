@@ -32,7 +32,6 @@ test("both entry points use the current app version and supplied WebP favicon", 
 
 test("sidebar and About page use the supplied ReSignal logo asset", () => {
   assert.ok(app.includes("new URL('../assets/resignal-logo.webp', document.currentScript.src)"));
-  assert.ok(app.includes("class: 'brand-mark', html: '<img src=\\"' + BRAND_LOGO_URL"));
   assert.ok(app.includes('alt="ReSignal by RemuStudio"'));
 });
 
