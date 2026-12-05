@@ -7,23 +7,54 @@ const app = read("../dashboard/app.js");
 const css = read("../dashboard/app.css");
 const version = app.match(/var APP_VERSION = '([^']+)'/)?.[1];
 
-test("both entry points use the same displayed app and asset version", () => {
+test("both entry points use the current app version and supplied WebP favicon", () => {
   assert.ok(version, "dashboard must declare APP_VERSION");
-  for (const path of ["../index.html", "../dashboard/index.html"]) {
-    const html = read(path);
-    assert.ok(html.includes("app.css?v=" + version), `${path} CSS cache version`);
-    assert.ok(html.includes("app.js?v=" + version), `${path} JS cache version`);
-    assert.ok(html.includes("resignal-logo.webp?v="), `${path} must use the official ReSignal favicon`);
+
+  const entries = [
+    { path: "../index.html", icon: "assets/resignal-logo.webp" },
+    { path: "../dashboard/index.html", icon: "../assets/resignal-logo.webp" }
+  ];
+
+  for (const entry of entries) {
+    const html = read(entry.path);
+    assert.match(html, new RegExp("app\\.css\\?v=" + version), entry.path + " CSS cache version");
+    assert.match(html, new RegExp("app\\.js\\?v=" + version), entry.path + " JS cache version");
+    assert.ok(
+      html.includes('rel="icon" type="image/webp" href="' + entry.icon + '?v=' + version + '"'),
+      entry.path + " must use the supplied WebP favicon"
+    );
+    assert.ok(
+      html.includes('rel="apple-touch-icon" href="' + entry.icon + '?v=' + version + '"'),
+      entry.path + " must use the supplied touch icon"
+    );
   }
 });
 
 test("sidebar and About page use the supplied ReSignal logo asset", () => {
-  assert.ok(app.includes("new URL('../assets/resignal-logo.webp'"));
-  assert.ok(app.includes("alt=\"ReSignal by RemuStudio\""));
+  assert.ok(app.includes("new URL('../assets/resignal-logo.webp', document.currentScript.src)"));
+  assert.ok(app.includes("class: 'brand-mark', html: '<img src=\\"' + BRAND_LOGO_URL"));
+  assert.ok(app.includes('alt="ReSignal by RemuStudio"'));
 });
 
-test("Feedback & Privacy heading aligns with the unchanged action inset on desktop and mobile", () => {
-  assert.match(css, /\.page-help \.help-panel:last-child > \.panel-head\s*\{\s*padding-left:\s*26px !important;/);
-  assert.match(css, /\.page-help \.feedback-content\s*\{[^}]*padding-left:\s*26px !important;/s);
-  assert.match(css, /@media \(max-width: 640px\)\s*\{\s*\.page-help \.help-panel:last-child > \.panel-head\s*\{\s*padding-left:\s*16px !important;/);
+test("Feedback & Privacy heading and description share the existing action inset", () => {
+  assert.ok(app.includes("panel('Feedback and privacy'"));
+  assert.ok(app.includes("text:'Open GitHub issues'"));
+
+  assert.ok(
+    css.includes(".page-help .help-panel:last-child > .panel-head { padding-left: 26px !important; }"),
+    "desktop heading inset must match the original action edge"
+  );
+  assert.ok(
+    css.includes(".page-help .help-panel:last-child .feedback-content { padding-left: 26px !important; }"),
+    "desktop feedback content must use the same inset"
+  );
+  assert.ok(
+    css.includes(".page-help .help-panel:last-child > .panel-head { padding-left: 16px !important; }"),
+    "mobile heading inset must remain consistent"
+  );
+  assert.ok(
+    css.includes(".page-help .help-panel:last-child .feedback-content { padding-left: 16px !important; }"),
+    "mobile feedback content must use the same inset"
+  );
+  assert.ok(css.includes(".page-help .help-panel:last-child .feedback-actions { margin-left: 0 !important; }"));
 });
