@@ -27,7 +27,7 @@ test("both entry points use the current app version and supplied ICO favicon", (
 });
 
 test("sidebar and About page use the supplied ReSignal logo asset", () => {
-  assert.ok(app.includes("new URL('../assets/resignal-logo.webp', document.currentScript.src)"));
+  assert.ok(app.includes("new URL('../assets/resignal-logo.webp', APP_SCRIPT.src)"));
   assert.ok(app.includes('alt="ReSignal by RemuStudio"'));
 });
 
