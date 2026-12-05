@@ -60,3 +60,10 @@ test("favicon.ico is a valid Windows-compatible icon container", () => {
   assert.equal(icon.readUInt16LE(2), 1, "ICO type must be one");
   assert.ok(icon.readUInt16LE(4) >= 1, "ICO must contain at least one image");
 });
+
+test("the supplied dashboard logo is a valid WebP image", () => {
+  const logo = readFileSync(new URL("../assets/resignal-logo.webp", import.meta.url));
+  assert.equal(logo.toString("ascii", 0, 4), "RIFF", "logo must have a RIFF container");
+  assert.equal(logo.toString("ascii", 8, 12), "WEBP", "logo must contain valid WebP data");
+  assert.ok(logo.length > 1000, "logo asset must not be an empty placeholder");
+});
