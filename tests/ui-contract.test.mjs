@@ -7,12 +7,12 @@ const app = read("../dashboard/app.js");
 const css = read("../dashboard/app.css");
 const version = app.match(/var APP_VERSION = '([^']+)'/)?.[1];
 
-test("both entry points use the current app version and supplied WebP favicon", () => {
+test("both entry points use the current app version and supplied ICO favicon", () => {
   assert.ok(version, "dashboard must declare APP_VERSION");
 
   const entries = [
-    { path: "../index.html", icon: "assets/resignal-logo.webp" },
-    { path: "../dashboard/index.html", icon: "../assets/resignal-logo.webp" }
+    { path: "../index.html", icon: "favicon.ico" },
+    { path: "../dashboard/index.html", icon: "../favicon.ico" }
   ];
 
   for (const entry of entries) {
@@ -20,12 +20,8 @@ test("both entry points use the current app version and supplied WebP favicon", 
     assert.match(html, new RegExp("app\\.css\\?v=" + version), entry.path + " CSS cache version");
     assert.match(html, new RegExp("app\\.js\\?v=" + version), entry.path + " JS cache version");
     assert.ok(
-      html.includes('rel="icon" type="image/webp" href="' + entry.icon + '?v=' + version + '"'),
-      entry.path + " must use the supplied WebP favicon"
-    );
-    assert.ok(
-      html.includes('rel="apple-touch-icon" href="' + entry.icon + '?v=' + version + '"'),
-      entry.path + " must use the supplied touch icon"
+      html.includes('rel="icon" type="image/x-icon" href="' + entry.icon + '?v=' + version + '"'),
+      entry.path + " must use the supplied ICO favicon"
     );
   }
 });
@@ -56,4 +52,11 @@ test("Feedback & Privacy heading and description share the existing action inset
     "mobile feedback content must use the same inset"
   );
   assert.ok(css.includes(".page-help .help-panel:last-child .feedback-actions { margin-left: 0 !important; }"));
+});
+
+test("favicon.ico is a valid Windows-compatible icon container", () => {
+  const icon = readFileSync(new URL("../favicon.ico", import.meta.url));
+  assert.equal(icon.readUInt16LE(0), 0, "ICO reserved header must be zero");
+  assert.equal(icon.readUInt16LE(2), 1, "ICO type must be one");
+  assert.ok(icon.readUInt16LE(4) >= 1, "ICO must contain at least one image");
 });
