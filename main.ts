@@ -23,7 +23,9 @@ function copyFlatFiles(from: string, to: string): string[] {
   for (const name of readdirSync(from).sort()) {
     if (name.startsWith(".")) continue;
     const source = join(from, name);
-    if (!statSync(source).isFile()) continue;
+    const entry = lstatSync(source);
+    if (entry.isSymbolicLink()) throw new Error(`Dashboard entry must not be a symbolic link: ${name}`);
+    if (!entry.isFile()) continue;
     copyFileSync(source, join(to, name));
     copied.push(name);
   }
@@ -128,6 +130,9 @@ mkdirSync(destination, { recursive: true });
 writeFileSync(join(destination, "board.json"), `${JSON.stringify({ rows: rankedRows })}\n`);
 writeFileSync(join(destination, "data.js"), `${makeClientData(dashboardData)}\nwindow.RADAR_AUDIT = ${JSON.stringify(snapshotAudit)};\n`);
 
+// Validate the repository source before copying: copying a symlink would otherwise turn its target
+// into an ordinary file and hide the forbidden source entry from the output-side audit.
+checkDashboardSource(join(repository, "dashboard"));
 const dashboardFiles = copyFlatFiles(join(repository, "dashboard"), join(destination, "dashboard"));
 const evidenceFiles = copyFlatFiles(join(repository, "screenshots"), join(destination, "screenshots"));
 if (!dashboardFiles.includes("index.html")
