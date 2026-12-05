@@ -87,7 +87,7 @@ function checkDashboardSource(directory: string): void {
     const isScript = lower.endsWith(".js") || lower.endsWith(".mjs");
     const remoteAttribute = isHtml && /=\s*(?:"https?:\/\/[^"]*"|'https?:\/\/[^']*'|https?:\/\/[^\s>]+)/i.test(source);
     const remoteCss = isCss && /https?:\/\//i.test(source);
-    const remoteImport = /\b(?:import\s*(?:\(|[^;]*?\bfrom\s*)|export\s+[^;]*?\bfrom\s*|require\s*\()\s*["']https?:\/\//i;
+    const remoteImport = /\bimport\s*(?:\(\s*["']https?:\/\/|["']https?:\/\/|[\s\S]*?\bfrom\s*["'])|\bexport\s+[^;]*?\bfrom\s*["']https?:\/\/|\brequire\s*\(\s*["']https?:\/\//i;
     const inlineStyle = isHtml && Array.from(source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).some((match) => /https?:\/\//i.test(match[1] ?? ""));
     const inlineImport = isHtml && Array.from(source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).some((match) => remoteImport.test(match[1] ?? ""));
     const remoteRequest = isScript && (
