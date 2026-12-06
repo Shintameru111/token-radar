@@ -1034,3 +1034,52 @@ body[data-theme="light"] .brand-mark {
   .settings-list select { justify-self: start; }
   .settings-list select { max-width: 100%; }
 }
+
+
+/* Changelog alignment pass: one shared content edge across every card. */
+.page-changelog {
+  --changelog-inset: clamp(18px, 2.2vw, 28px);
+}
+.page-changelog > .help-panel > .panel-head {
+  padding: 22px var(--changelog-inset) 14px;
+}
+.page-changelog > .help-panel > .help-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 4px var(--changelog-inset) 24px;
+  list-style: none;
+}
+.page-changelog > .help-panel > .help-list li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 12px;
+  min-width: 0;
+  padding: 0;
+  line-height: 1.7;
+}
+.page-changelog > .help-panel > .help-list li::before {
+  content: "•";
+  color: var(--muted);
+  line-height: inherit;
+}
+.page-changelog > .help-panel > .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin: 0 var(--changelog-inset) 22px;
+}
+.page-changelog > .help-panel > .panel-head,
+.page-changelog > .help-panel > .help-list,
+.page-changelog > .help-panel > .button {
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .page-changelog { --changelog-inset: 17px; }
+  .page-changelog > .help-panel > .panel-head { padding-top: 17px; padding-bottom: 11px; }
+  .page-changelog > .help-panel > .help-list { gap: 9px; padding-top: 4px; padding-bottom: 18px; }
+  .page-changelog > .help-panel > .help-list li { column-gap: 9px; }
+  .page-changelog > .help-panel > .button { margin-bottom: 17px; }
+}
