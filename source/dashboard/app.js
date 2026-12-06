@@ -545,11 +545,11 @@
     return el('div', { class: 'page' }, pageHeading('PORTABLE RESEARCH', 'Export center', 'Download the data currently available in your browser. Exports do not add live or historical fields.'), el('div', { class: 'export-grid' }, options.map(function (o) { return el('article', { class: 'export-card' }, el('span', { class: 'export-icon', text: '⇩' }), el('h2', { text: o[0] }), el('p', { class: 'muted', text: o[1] }), button('Download', o[2], 'button button-primary')); })));
   }
   function changelogPage() {
-    return el('div',{class:'page page-editorial page-changelog'},pageHeading('PRODUCT UPDATES','Changelog','A concise record of shipped changes to ReSignal by RemuStudio.'),panel('Version 2.2.1 · Filter dialog fix','November 30, 2026',el('ul',{class:'help-list'},[
+    return el('div',{class:'page page-editorial page-changelog'},pageHeading('PRODUCT UPDATES','Changelog','A concise record of shipped changes to ReSignal by RemuStudio.'),panel('Version 2.2.1 · Filter dialog fix','November 30, 2026',el('div',{class:'changelog-copy'},[
       'Replaced the browser-native filter naming prompt with an accessible in-app dialog that works consistently in embedded and regular browsers.',
       'The dialog validates empty names, supports keyboard submission and Escape, and keeps saved filters local to this browser.',
       'All 17 routes, the command palette, 200 ranked rows, 24 separate live-token entries, and the 40-item competition watchlist remain intact.'
-    ].map(function(x){return el('li',{text:x});})),'help-panel'),panel('Earlier product capabilities','The current product includes 17 modules for discovery, snapshot analysis, research, audit, exports, help, and product information.',el('a',{class:'button button-quiet',href:'https://github.com/Shintameru111/token-radar/blob/main/CHANGELOG.md',target:'_blank',rel:'noopener noreferrer',text:'View repository changelog'}),'help-panel'));
+    ].map(function(x){return el('p',{text:x});})),'help-panel'),panel('Earlier product capabilities','The current product includes 17 modules for discovery, snapshot analysis, research, audit, exports, help, and product information.',el('a',{class:'button button-quiet changelog-action',href:'https://github.com/Shintameru111/token-radar/blob/main/CHANGELOG.md',target:'_blank',rel:'noopener noreferrer',text:'View repository changelog'}),'help-panel'));
   }
   function helpPage() {
     var issues=el('a',{class:'button button-quiet',href:'https://github.com/Shintameru111/token-radar/issues',target:'_blank',rel:'noopener noreferrer',text:'Open GitHub issues'});
