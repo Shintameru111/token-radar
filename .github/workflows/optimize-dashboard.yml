@@ -32,6 +32,8 @@ jobs:
         run: node --check dashboard/app.js
       - name: Verify source UI contracts
         run: node --test tests/ui-contract.test.mjs
+      - name: Run generator smoke test with optimized assets
+        run: node --experimental-strip-types --experimental-default-type=module --test tests/build.test.mjs
       - name: Commit optimized assets to main
         run: |
           if git diff --quiet -- dashboard/index.html dashboard/app.css dashboard/app.js; then
