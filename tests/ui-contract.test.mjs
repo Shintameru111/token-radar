@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const app = read("../dashboard/app.js");
-const css = read("../dashboard/app.css");
+const app = read("../source/dashboard/app.js");
+const css = read("../source/dashboard/app.css");
 const version = app.match(/var APP_VERSION = '([^']+)'/)?.[1];
 
 test("both entry points use the current app version and supplied ICO favicon", () => {

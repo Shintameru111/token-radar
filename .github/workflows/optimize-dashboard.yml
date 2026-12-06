@@ -1,0 +1,45 @@
+name: ReSignal dashboard optimization
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "source/dashboard/**"
+      - "scripts/optimize-dashboard.mjs"
+      - ".github/workflows/optimize-dashboard.yml"
+      - "tests/ui-contract.test.mjs"
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - name: Install pinned optimization tools
+        run: npm install --no-save --package-lock=false terser@5.44.1 purgecss@7.0.2 postcss@8.5.6 cssnano@7.0.7 html-minifier-terser@7.2.0
+      - name: Purge unused CSS and minify dashboard assets
+        run: node scripts/optimize-dashboard.mjs
+      - name: Verify JavaScript syntax
+        run: node --check dashboard/app.js
+      - name: Verify source UI contracts
+        run: node --test tests/ui-contract.test.mjs
+      - name: Commit optimized assets to main
+        run: |
+          if git diff --quiet -- dashboard/index.html dashboard/app.css dashboard/app.js; then
+            echo "No dashboard output changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard/index.html dashboard/app.css dashboard/app.js
+          git commit -m "Optimize ReSignal dashboard assets"
+          git push origin HEAD:main
