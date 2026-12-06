@@ -971,3 +971,66 @@ body[data-theme="light"] .brand-mark {
   .settings-list .segmented { flex-wrap: wrap; width: max-content; }
   .settings-list select { max-width: 100%; }
 }
+
+
+/* Settings: stable three-column alignment with readable description width. */
+.settings-panel .settings-list { padding: 0 24px 18px; }
+.settings-list > div {
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr) minmax(210px, 260px);
+  column-gap: clamp(20px, 3vw, 42px);
+  min-height: 76px;
+  padding: 16px 0;
+}
+.settings-list > div > b {
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.settings-list p {
+  max-width: 520px;
+  justify-self: start;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.settings-list .segmented,
+.settings-list .button,
+.settings-list select {
+  justify-self: end;
+}
+.settings-list .segmented { max-width: 100%; }
+.settings-list .segmented button {
+  min-height: 36px;
+  padding-inline: 15px;
+  font-size: 11px;
+}
+.settings-list .button {
+  min-height: 40px;
+  padding-inline: 16px;
+  font-size: 11px;
+}
+.settings-list select {
+  width: 100%;
+  max-width: 260px;
+  min-height: 40px;
+}
+@media (max-width: 1120px) {
+  .settings-list > div {
+    grid-template-columns: minmax(160px, 190px) minmax(0, 1fr) minmax(190px, 230px);
+    column-gap: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .settings-panel .settings-list { padding-inline: 16px; }
+  .settings-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+    padding: 16px 0;
+  }
+  .settings-list > div > b { align-self: auto; }
+  .settings-list p { max-width: 100%; }
+  .settings-list .segmented,
+  .settings-list .button,
+  .settings-list select { justify-self: start; }
+  .settings-list select { max-width: 100%; }
+}
