@@ -67,7 +67,7 @@ if (total >= limit) {
   throw new Error(`Dashboard bootstrap is still ${(total - limit + 1).toLocaleString("en-US")} bytes over the strict limit. Original dashboard files were not overwritten.`);
 }
 
-writeFileSync("dashboard/index.html", html + "\\n");
+writeFileSync("dashboard/index.html", html + "\n");
 writeFileSync("dashboard/app.css", "");
-writeFileSync("dashboard/app.js", bootstrap + "\\n");
+writeFileSync("dashboard/app.js", bootstrap + "\n");
 console.log("PASS: compressed offline dashboard assets are below 65,536 bytes.");
