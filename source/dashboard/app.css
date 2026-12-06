@@ -1121,3 +1121,36 @@ body[data-theme="light"] .brand-mark {
 @media (max-width: 640px) {
   .page-changelog > .help-panel > .help-list li + li { margin-top: 9px; }
 }
+
+
+/* Changelog copy: use plain paragraphs on one shared content edge. */
+.page-changelog .help-panel > .panel-head {
+  padding: 22px 26px 14px !important;
+}
+.page-changelog .help-panel > .changelog-copy {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 2px 26px 22px !important;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+.page-changelog .help-panel > .changelog-copy > p {
+  margin: 0 !important;
+  padding: 0 !important;
+  text-indent: 0 !important;
+  list-style: none !important;
+}
+.page-changelog .help-panel > .changelog-action {
+  display: inline-flex;
+  margin: 0 26px 22px !important;
+}
+@media (max-width: 640px) {
+  .page-changelog .help-panel > .panel-head { padding: 17px 17px 11px !important; }
+  .page-changelog .help-panel > .changelog-copy {
+    gap: 9px;
+    padding: 2px 17px 18px !important;
+  }
+  .page-changelog .help-panel > .changelog-action { margin: 0 17px 17px !important; }
+}
