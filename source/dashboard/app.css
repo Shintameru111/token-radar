@@ -1083,3 +1083,41 @@ body[data-theme="light"] .brand-mark {
   .page-changelog > .help-panel > .help-list li { column-gap: 9px; }
   .page-changelog > .help-panel > .button { margin-bottom: 17px; }
 }
+
+
+/* Changelog final alignment: flush, inline list copy with no hanging indents. */
+.page-changelog > .help-panel > .help-list {
+  display: block;
+  padding: 4px var(--changelog-inset) 24px;
+  margin: 0;
+  list-style: none;
+}
+.page-changelog > .help-panel > .help-list li {
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+  line-height: 1.7;
+}
+.page-changelog > .help-panel > .help-list li + li {
+  margin-top: 12px;
+}
+.page-changelog > .help-panel > .help-list li::before {
+  content: none;
+  display: none;
+}
+.page-changelog > .help-panel > .panel-head,
+.page-changelog > .help-panel > .help-list,
+.page-changelog > .help-panel > .button {
+  padding-left: var(--changelog-inset);
+  padding-right: var(--changelog-inset);
+}
+.page-changelog > .help-panel > .button {
+  margin-left: var(--changelog-inset);
+  margin-right: 0;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+@media (max-width: 640px) {
+  .page-changelog > .help-panel > .help-list li + li { margin-top: 9px; }
+}
