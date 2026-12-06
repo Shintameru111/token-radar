@@ -4,7 +4,7 @@
 
   var DATA = window.RADAR;
   var AUDIT = window.RADAR_AUDIT || null;
-  var APP_VERSION = '2.4.21';
+  var APP_VERSION = '2.4.22';
   var APP_SCRIPT = document.querySelector('script[src*="app.js"]');
   var BRAND_LOGO_URL = APP_SCRIPT ? new URL('../assets/resignal-logo.webp', APP_SCRIPT.src).href : new URL('assets/resignal-logo.webp', document.baseURI).href;
   var root = document.getElementById('board');
