@@ -37,7 +37,8 @@ const html = await minifyHtml(sourceHtml, {
   collapseWhitespace: true,
   conservativeCollapse: true,
   removeComments: true,
-  removeRedundantAttributes: true,
+  // Keep the explicit ICO MIME type required by the UI contract and legacy browsers.
+  removeRedundantAttributes: false,
   removeScriptTypeAttributes: true,
   removeStyleLinkTypeAttributes: true,
   minifyJS: false,
