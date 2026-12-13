@@ -4,7 +4,7 @@
 
   var DATA = window.RADAR;
   var AUDIT = window.RADAR_AUDIT || null;
-  var APP_VERSION = '2.4.22';
+  var APP_VERSION = '2.4.23';
   var APP_SCRIPT = document.querySelector('script[src*="app.js"]');
   var BRAND_LOGO_URL = APP_SCRIPT ? new URL('../assets/resignal-logo.webp', APP_SCRIPT.src).href : new URL('assets/resignal-logo.webp', document.baseURI).href;
   var root = document.getElementById('board');
@@ -545,10 +545,10 @@
     return el('div', { class: 'page' }, pageHeading('PORTABLE RESEARCH', 'Export center', 'Download the data currently available in your browser. Exports do not add live or historical fields.'), el('div', { class: 'export-grid' }, options.map(function (o) { return el('article', { class: 'export-card' }, el('span', { class: 'export-icon', text: '⇩' }), el('h2', { text: o[0] }), el('p', { class: 'muted', text: o[1] }), button('Download', o[2], 'button button-primary')); })));
   }
   function changelogPage() {
-    return el('div',{class:'page page-editorial page-changelog'},pageHeading('PRODUCT UPDATES','Changelog','A concise record of shipped changes to ReSignal by RemuStudio.'),panel('Version 2.2.1 · Filter dialog fix','November 30, 2026',el('div',{class:'changelog-copy'},[
+    return el('div',{class:'page page-editorial page-changelog'},pageHeading('PRODUCT UPDATES','Changelog','A concise record of shipped changes to ReSignal by RemuStudio.'),panel('Version 2.4.23 · Changelog layout and release sync','December 13, 2026',el('div',{class:'changelog-copy'},[
       'Replaced the browser-native filter naming prompt with an accessible in-app dialog that works consistently in embedded and regular browsers.',
       'The dialog validates empty names, supports keyboard submission and Escape, and keeps saved filters local to this browser.',
-      'All 17 routes, the command palette, 200 ranked rows, 24 separate live-token entries, and the 40-item competition watchlist remain intact.'
+      'Aligned the Changelog card copy to one shared left edge, removed list indentation, and synchronized the app and asset cache version.'
     ].map(function(x){return el('p',{text:x});})),'help-panel'),panel('Earlier product capabilities','The current product includes 17 modules for discovery, snapshot analysis, research, audit, exports, help, and product information.',el('a',{class:'button button-quiet changelog-action',href:'https://github.com/Shintameru111/token-radar/blob/main/CHANGELOG.md',target:'_blank',rel:'noopener noreferrer',text:'View repository changelog'}),'help-panel'));
   }
   function helpPage() {
