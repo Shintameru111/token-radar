@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.23 · Changelog alignment and cache refresh · December 13, 2026
+
+- Replaced the stale in-app update label with the current release entry.
+- Enforced one shared left edge for Changelog card headings, paragraphs, and repository action, including narrow screens.
+- Bumped root and dashboard asset cache keys so browsers request the updated dashboard bundle.
+
+
 ## 2.4.16 · Layout consistency and QA safeguards · December 3, 2026
 
 - Aligned the Feedback & Privacy heading and description to the existing GitHub Issues action inset without shifting the action button or privacy note.
